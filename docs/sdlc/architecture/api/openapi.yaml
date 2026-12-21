@@ -2,6 +2,518 @@
 openapi: 3.1.0
 info:
   title: DiagnosAI v2.0
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /clinician/condition-packs/axspa/code-lists:
+    get:
+      summary: Read-only view of the provisional ICD-10 and LOINC code lists, each
+        labelled 'pending clinical review'.
+      description: Read-only view of the provisional ICD-10 and LOINC code lists,
+        each labelled 'pending clinical review'.
+      operationId: get_clinician_condition_packs_axspa_code_lists
+      parameters: []
+      responses:
+        '200':
+          description: '{pack_version, lists:[{name, review_status:''pending clinical
+            review'', codes:[...]}]}'
+      security:
+      - bearerAuth: []
+  /clinician/patients:
+    get:
+      summary: List of the six hero patients with tier or insufficient_history, one-line
+        reason and months of reachable history.
+      description: List of the six hero patients with tier or insufficient_history,
+        one-line reason and months of reachable history.
+      operationId: get_clinician_patients
+      parameters: []
+      responses:
+        '200':
+          description: '[{patient_id,persona_id,display_name,status,tier,one_line_reason,history_months}]'
+      security:
+      - bearerAuth: []
+  /clinician/patients/{patient_id}/case:
+    get:
+      summary: One-page case summary from the latest assessment. Decision-support
+        wording only, no action endpoints.
+      description: One-page case summary from the latest assessment. Decision-support
+        wording only, no action endpoints.
+      operationId: get_clinician_patients_patient_id_case
+      parameters:
+      - name: patient_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{tier_block:{tier,one_line_reason,alternative_pattern}, top_evidence:[{rank,label,date,source_tag,timeline_item_id}],
+            evidence_for:[...], evidence_against:[...], against_none_found:bool, conflicting_labels:[{label,date,source_tag,explanation,timeline_item_id}],
+            summary_notes:[...], criteria:[{framework,code,status,points,timeline_item_id}],
+            spartan:{points,threshold:3}, what_we_need:[...], workup:[{item,reason}],
+            disclaimer}'
+      security:
+      - bearerAuth: []
+  /health:
+    get:
+      summary: Liveness check.
+      description: Liveness check.
+      operationId: get_health
+      parameters: []
+      responses:
+        '200':
+          description: '{status:''ok''}'
+  /patients/{patient_id}/timeline:
+    get:
+      summary: 'Merged timeline of records and claims. Query: order=asc|desc, focus=timeline_item_id.
+        The patient-safe schema has no tie'
+      description: 'Merged timeline of records and claims. Query: order=asc|desc,
+        focus=timeline_item_id. The patient-safe schema has no tier, score or condition
+        fields.'
+      operationId: get_patients_patient_id_timeline
+      parameters:
+      - name: patient_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{patient:{display_name,is_synthetic}, order, focus_item_id,
+            items:[{id,date,description,provider,source_tag}]}'
+      security:
+      - bearerAuth: []
+  /personas:
+    get:
+      summary: 'Persona picker list: six hero patients (name, synth-hero id, available/unavailable
+        with reason) and the two clinician ro'
+      description: 'Persona picker list: six hero patients (name, synth-hero id, available/unavailable
+        with reason) and the two clinician roles.'
+      operationId: get_personas
+      parameters: []
+      responses:
+        '200':
+          description: '{patients:[{id,display_name,status,unavailable_reason}], clinicians:[{id,display_name,clinician_title}]}'
+  /sessions:
+    post:
+      summary: Clinician login stub and persona selection. No password. Issues an
+        opaque server-side token.
+      description: Clinician login stub and persona selection. No password. Issues
+        an opaque server-side token.
+      operationId: post_sessions
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{persona_id}'
+      responses:
+        '200':
+          description: '{token, role:''patient''|''clinician'', persona_id, patient_id|null,
+            expires_at}'
+  /sessions/current:
+    get:
+      summary: Returns the current principal so the SPA can restore its view.
+      description: Returns the current principal so the SPA can restore its view.
+      operationId: get_sessions_current
+      parameters: []
+      responses:
+        '200':
+          description: '{persona_id, role, patient_id|null}'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: 'Switches persona: revokes the token on the server.'
+      description: 'Switches persona: revokes the token on the server.'
+      operationId: delete_sessions_current
+      parameters: []
+      responses:
+        '200':
+          description: '204'
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    demo_persona:
+      type: object
+      properties:
+        id:
+          type: string
+        display_name:
+          type: string
+        role:
+          type: string
+        clinician_title:
+          type: string
+        status:
+          type: string
+        unavailable_reason:
+          type: string
+      required:
+      - id
+      - display_name
+      - role
+      - status
+    session:
+      type: object
+      properties:
+        token_hash:
+          type: string
+        persona_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+      required:
+      - token_hash
+      - persona_id
+      - created_at
+      - expires_at
+    patient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        persona_id:
+          type: string
+        birth_date:
+          type: string
+          format: date
+        sex:
+          type: string
+        is_synthetic:
+          type: boolean
+        loaded_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - persona_id
+      - is_synthetic
+      - loaded_at
+    fhir_bundle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        source_file:
+          type: string
+        raw:
+          type: string
+      required:
+      - id
+      - patient_id
+      - source_file
+      - raw
+    fhir_resource:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bundle_id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        resource_type:
+          type: string
+        fhir_id:
+          type: string
+        effective_date:
+          type: string
+          format: date
+        evidence_eligible:
+          type: boolean
+        raw:
+          type: string
+      required:
+      - id
+      - bundle_id
+      - patient_id
+      - resource_type
+      - fhir_id
+      - evidence_eligible
+      - raw
+    claim_line:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        source_file:
+          type: string
+        row_number:
+          type: integer
+        service_date:
+          type: string
+          format: date
+        provider:
+          type: string
+        diagnosis_code:
+          type: string
+        claim_type:
+          type: string
+        raw:
+          type: string
+      required:
+      - id
+      - patient_id
+      - source_file
+      - row_number
+      - service_date
+      - claim_type
+      - raw
+    load_run:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        persona_id:
+          type: string
+        status:
+          type: string
+        messages:
+          type: string
+        ran_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - persona_id
+      - status
+      - messages
+      - ran_at
+    timeline_item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        source_tag:
+          type: string
+        fhir_resource_id:
+          type: string
+          format: uuid
+        claim_line_id:
+          type: string
+          format: uuid
+        item_date:
+          type: string
+          format: date
+        description:
+          type: string
+        provider:
+          type: string
+      required:
+      - id
+      - patient_id
+      - source_tag
+      - item_date
+      - description
+    extracted_finding:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fhir_resource_id:
+          type: string
+          format: uuid
+        finding_code:
+          type: string
+        negated:
+          type: boolean
+        text_span:
+          type: string
+        rule_id:
+          type: string
+      required:
+      - id
+      - fhir_resource_id
+      - finding_code
+      - negated
+      - text_span
+      - rule_id
+    assessment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        patient_id:
+          type: string
+          format: uuid
+        condition_pack:
+          type: string
+        pack_version:
+          type: string
+        input_hash:
+          type: string
+        tier:
+          type: string
+        one_line_reason:
+          type: string
+        history_months:
+          type: integer
+        spartan_points:
+          type: number
+        alternative_pattern:
+          type: string
+        what_we_need:
+          type: string
+        summary_notes:
+          type: string
+        computed_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - patient_id
+      - condition_pack
+      - pack_version
+      - input_hash
+      - tier
+      - one_line_reason
+      - history_months
+      - computed_at
+    criterion_result:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        assessment_id:
+          type: string
+          format: uuid
+        framework:
+          type: string
+        criterion_code:
+          type: string
+        status:
+          type: string
+        points:
+          type: number
+        source_timeline_item_id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - assessment_id
+      - framework
+      - criterion_code
+      - status
+    evidence_item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        assessment_id:
+          type: string
+          format: uuid
+        direction:
+          type: string
+        rank:
+          type: integer
+        weight:
+          type: number
+        label:
+          type: string
+        timeline_item_id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - assessment_id
+      - direction
+      - rank
+      - weight
+      - label
+      - timeline_item_id
+    conflicting_label:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        assessment_id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        explanation:
+          type: string
+        timeline_item_id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - assessment_id
+      - label
+      - explanation
+      - timeline_item_id
+    workup_suggestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        assessment_id:
+          type: string
+          format: uuid
+        position:
+          type: integer
+        item:
+          type: string
+        reason:
+          type: string
+      required:
+      - id
+      - assessment_id
+      - position
+      - item
+      - reason
+    audit_event:
+      type: object
+      properties:
+        id:
+          type: string
+        persona_id:
+          type: string
+        action:
+          type: string
+        patient_id:
+          type: string
+          format: uuid
+        occurred_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - action
+      - occurred_at
