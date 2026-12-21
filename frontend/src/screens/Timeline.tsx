@@ -7,9 +7,8 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label, Switch, Tabs, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Search, X, ChevronDown, Users, FileText, Package, Clock, ArrowLeft, AlertCircle } = Icons;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -26,7 +25,13 @@ const PATIENTS = [
 ];
 
 const VIEWERS = [
-  ...PATIENTS.map((p) => ({ id: p.id, label: p.name + " (patient, " + p.synth + ")", role: "patient", name: p.name, patientId: p.id })),
+  ...PATIENTS.map((p) => ({
+    id: p.id,
+    label: p.name + " (patient, " + p.synth + ")",
+    role: "patient",
+    name: p.name,
+    patientId: p.id,
+  })),
   { id: "patel", label: "Dr. Patel (primary care)", role: "clinician", name: "Dr. Patel" },
   { id: "chen", label: "Dr. Chen (rheumatology)", role: "clinician", name: "Dr. Chen" },
 ];
@@ -34,53 +39,149 @@ const VIEWERS = [
 // [id, date, source (R = Record, C = Insurance claim), description, provider]
 const DATA = {
   marcus: [
-    ["m1", "2019-03-12", "C", "Office visit, lower back pain", "Dr. Alan Okafor, Riverside Family Medicine"],
+    [
+      "m1",
+      "2019-03-12",
+      "C",
+      "Office visit, lower back pain",
+      "Dr. Alan Okafor, Riverside Family Medicine",
+    ],
     ["m2", "2020-09-03", "C", "Pharmacy fill: naproxen 500 mg, 30 tablets", "Greenway Pharmacy"],
     ["m3", "2021-06-18", "C", "Physical therapy visit, low back", "Lakeshore Physical Therapy"],
-    ["m4", "2022-02-09", "R", "Eye clinic visit, red and painful eye", "Dr. Lena Sorensen, Clearview Eye Care"],
+    [
+      "m4",
+      "2022-02-09",
+      "R",
+      "Eye clinic visit, red and painful eye",
+      "Dr. Lena Sorensen, Clearview Eye Care",
+    ],
     ["m5", "2023-03-14", "R", "Lab result: HLA-B27, positive", "Riverside Family Medicine"],
-    ["m6", "2023-03-14", "R", "Lab result: C-reactive protein, 9 mg/L", "Riverside Family Medicine"],
-    ["m7", "2024-05-21", "C", "Orthopedic visit, back pain with morning stiffness", "Dr. Mei Tran, Northgate Orthopedics"],
-    ["m8", "2025-11-04", "R", "Primary care visit, back pain lasting over 3 months", "Dr. Alan Okafor, Riverside Family Medicine"],
+    [
+      "m6",
+      "2023-03-14",
+      "R",
+      "Lab result: C-reactive protein, 9 mg/L",
+      "Riverside Family Medicine",
+    ],
+    [
+      "m7",
+      "2024-05-21",
+      "C",
+      "Orthopedic visit, back pain with morning stiffness",
+      "Dr. Mei Tran, Northgate Orthopedics",
+    ],
+    [
+      "m8",
+      "2025-11-04",
+      "R",
+      "Primary care visit, back pain lasting over 3 months",
+      "Dr. Alan Okafor, Riverside Family Medicine",
+    ],
   ],
   priya: [
-    ["p1", "2021-04-08", "R", "Primary care visit, heel pain and fatigue", "Dr. Nora Whitfield, Maple Street Clinic"],
+    [
+      "p1",
+      "2021-04-08",
+      "R",
+      "Primary care visit, heel pain and fatigue",
+      "Dr. Nora Whitfield, Maple Street Clinic",
+    ],
     ["p2", "2021-04-08", "R", "Lab result: HLA-B27, negative", "Maple Street Clinic"],
     ["p3", "2022-01-19", "C", "Pharmacy fill: ibuprofen 600 mg, 60 tablets", "Harbor Pharmacy"],
-    ["p4", "2022-10-11", "R", "Lab result: C-reactive protein, normal range", "Maple Street Clinic"],
-    ["p5", "2023-07-26", "R", "Visit note: problem list updated", "Dr. Nora Whitfield, Maple Street Clinic"],
+    [
+      "p4",
+      "2022-10-11",
+      "R",
+      "Lab result: C-reactive protein, normal range",
+      "Maple Street Clinic",
+    ],
+    [
+      "p5",
+      "2023-07-26",
+      "R",
+      "Visit note: problem list updated",
+      "Dr. Nora Whitfield, Maple Street Clinic",
+    ],
     ["p6", "2024-03-02", "C", "Physical therapy visit, hips and heels", "Bayfront Rehab"],
   ],
   hannah: [
     ["h1", "2024-02-14", "R", "Hospital stay: labor and delivery", "Westbrook Women's Hospital"],
     ["h2", "2024-05-06", "C", "Postpartum check-up", "Dr. Elena Voss, Westbrook Women's Health"],
-    ["h3", "2024-09-17", "C", "Office visit, buttock and hip pain", "Dr. Daniel Reyes, Cedar Family Care"],
+    [
+      "h3",
+      "2024-09-17",
+      "C",
+      "Office visit, buttock and hip pain",
+      "Dr. Daniel Reyes, Cedar Family Care",
+    ],
     ["h4", "2024-10-02", "R", "Lab result: C-reactive protein, normal range", "Cedar Family Care"],
     ["h5", "2024-10-02", "R", "Lab result: HLA-B27, positive", "Cedar Family Care"],
-    ["h6", "2025-01-23", "R", "MRI of the pelvis, report on file", "Dr. Samira Hadley, Lakeshore Imaging"],
+    [
+      "h6",
+      "2025-01-23",
+      "R",
+      "MRI of the pelvis, report on file",
+      "Dr. Samira Hadley, Lakeshore Imaging",
+    ],
   ],
   maya: [
-    ["y1", "2021-08-10", "R", "Eye clinic visit, red painful eye, left", "Dr. Lena Sorensen, Clearview Eye Care"],
-    ["y2", "2022-11-29", "R", "Eye clinic visit, red painful eye, right", "Dr. Lena Sorensen, Clearview Eye Care"],
+    [
+      "y1",
+      "2021-08-10",
+      "R",
+      "Eye clinic visit, red painful eye, left",
+      "Dr. Lena Sorensen, Clearview Eye Care",
+    ],
+    [
+      "y2",
+      "2022-11-29",
+      "R",
+      "Eye clinic visit, red painful eye, right",
+      "Dr. Lena Sorensen, Clearview Eye Care",
+    ],
     ["y3", "2023-04-05", "C", "Pharmacy fill: prednisolone eye drops", "Greenway Pharmacy"],
-    ["y4", "2024-06-13", "R", "Primary care visit, morning back stiffness noted", "Dr. Alan Okafor, Riverside Family Medicine"],
+    [
+      "y4",
+      "2024-06-13",
+      "R",
+      "Primary care visit, morning back stiffness noted",
+      "Dr. Alan Okafor, Riverside Family Medicine",
+    ],
     ["y5", "2025-09-09", "C", "Primary care visit, annual check-up", null],
   ],
   luis: [
     ["l1", "2026-03-04", "R", "Urgent care visit, lower back pain", "Eastside Urgent Care"],
     ["l2", "2026-03-04", "C", "Claim for urgent care visit", "Eastside Urgent Care"],
     ["l3", "2026-05-19", "C", "Pharmacy fill: meloxicam 15 mg, 30 tablets", "Pine Ridge Pharmacy"],
-    ["l4", "2026-08-27", "R", "Primary care visit, back pain follow-up", "Dr. Grace Lindqvist, Pine Ridge Health"],
+    [
+      "l4",
+      "2026-08-27",
+      "R",
+      "Primary care visit, back pain follow-up",
+      "Dr. Grace Lindqvist, Pine Ridge Health",
+    ],
     ["l5", "2026-12-02", "C", "Physical therapy visit", null],
   ],
   dana: [
-    ["d1", "2022-02-03", "R", "Primary care visit, widespread aching and poor sleep", "Dr. Hugo Baptiste, Oak Lane Medical"],
+    [
+      "d1",
+      "2022-02-03",
+      "R",
+      "Primary care visit, widespread aching and poor sleep",
+      "Dr. Hugo Baptiste, Oak Lane Medical",
+    ],
     ["d2", "2022-05-17", "C", "Office visit, fatigue", "Oak Lane Medical"],
     ["d3", "2022-09-08", "R", "Lab result: C-reactive protein, normal range", "Oak Lane Medical"],
     ["d4", "2023-01-24", "C", "Pharmacy fill: ibuprofen 400 mg, 60 tablets", "Harbor Pharmacy"],
     ["d5", "2023-08-15", "C", "Sleep medicine visit", "Dr. Tessa Ng, Meridian Sleep Center"],
     ["d6", "2024-04-30", "R", "Lab result: thyroid panel, normal range", "Oak Lane Medical"],
-    ["d7", "2025-06-12", "C", "Primary care visit, widespread pain", "Dr. Hugo Baptiste, Oak Lane Medical"],
+    [
+      "d7",
+      "2025-06-12",
+      "C",
+      "Primary care visit, widespread pain",
+      "Dr. Hugo Baptiste, Oak Lane Medical",
+    ],
   ],
 };
 
@@ -127,7 +228,11 @@ function SourceTag({ source }) {
         border: "1px solid " + brand.primaryColor,
       }}
     >
-      {isRecord ? <FileText size={12} aria-hidden="true" /> : <Package size={12} aria-hidden="true" />}
+      {isRecord ? (
+        <FileText size={12} aria-hidden="true" />
+      ) : (
+        <Package size={12} aria-hidden="true" />
+      )}
       {isRecord ? "Record" : "Insurance claim"}
     </span>
   );
@@ -163,7 +268,13 @@ export default function Screen() {
     }
   }, [loading, highlight, subject, tab, query]);
 
-  const all = DATA[subject].map(([id, date, source, desc, provider]) => ({ id, date, source, desc, provider }));
+  const all = DATA[subject].map(([id, date, source, desc, provider]) => ({
+    id,
+    date,
+    source,
+    desc,
+    provider,
+  }));
   const nRecord = all.filter((i) => i.source === "R").length;
   const nClaim = all.length - nRecord;
 
@@ -213,7 +324,15 @@ export default function Screen() {
   const refused = block === "clinician" || refusedOther;
 
   return (
-    <div style={{ fontFamily: brand.fontBody, color: "var(--brand-fg)", background: "var(--brand-bg)", fontSize: 15, lineHeight: 1.5 }}>
+    <div
+      style={{
+        fontFamily: brand.fontBody,
+        color: "var(--brand-fg)",
+        background: "var(--brand-bg)",
+        fontSize: 15,
+        lineHeight: 1.5,
+      }}
+    >
       <style>{`
         .ht-focus:focus-visible, .ht-entry:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
         .ht-btn { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
@@ -236,22 +355,46 @@ export default function Screen() {
 
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 style={{ fontFamily: brand.fontHeading, fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>
+            <h1
+              style={{
+                fontFamily: brand.fontHeading,
+                fontSize: 28,
+                fontWeight: 600,
+                lineHeight: 1.2,
+              }}
+            >
               {isClinician ? "Health story: " + person.name : "Your health story"}
             </h1>
             <p className="mt-2" style={{ color: "var(--brand-fg-muted)", maxWidth: 640 }}>
               {isClinician
-                ? "Records and insurance claims for " + person.name + " (" + person.synth + ") in one list, ordered by date."
-                : "Every record and insurance claim we could reach, in one list ordered by date. " + person.name + ", " + person.synth + "."}
+                ? "Records and insurance claims for " +
+                  person.name +
+                  " (" +
+                  person.synth +
+                  ") in one list, ordered by date."
+                : "Every record and insurance claim we could reach, in one list ordered by date. " +
+                  person.name +
+                  ", " +
+                  person.synth +
+                  "."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {isClinician ? (
-              <Button className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => navigate("case")}>
+              <Button
+                className="ht-btn ht-focus rounded-full"
+                style={{ minHeight: 44 }}
+                onClick={() => navigate("case")}
+              >
                 <ArrowLeft size={14} aria-hidden="true" /> Back to case summary
               </Button>
             ) : null}
-            <Button variant="secondary" className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => navigate("persona-picker")}>
+            <Button
+              variant="secondary"
+              className="ht-btn ht-focus rounded-full"
+              style={{ minHeight: 44 }}
+              onClick={() => navigate("persona-picker")}
+            >
               Switch persona
             </Button>
           </div>
@@ -263,54 +406,107 @@ export default function Screen() {
               <section
                 className="ht-enter mb-6 flex flex-wrap items-center justify-between gap-3 p-5"
                 aria-label="Evidence link"
-                style={{ border: "1px solid " + brand.primaryColor, borderRadius: 40, background: TINT, paddingLeft: 24, paddingRight: 24 }}
+                style={{
+                  border: "1px solid " + brand.primaryColor,
+                  borderRadius: 40,
+                  background: TINT,
+                  paddingLeft: 24,
+                  paddingRight: 24,
+                }}
               >
                 <p style={{ fontSize: 15 }}>
                   <strong>You followed an evidence link: {EVIDENCE[subject].label}.</strong>
-                  <span className="mt-1 flex flex-wrap items-center gap-2" style={{ color: "var(--brand-fg-muted)" }}>
-                    <span style={{ fontVariantNumeric: "tabular-nums" }}>{fmt(evidenceItem.date)}</span>
+                  <span
+                    className="mt-1 flex flex-wrap items-center gap-2"
+                    style={{ color: "var(--brand-fg-muted)" }}
+                  >
+                    <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                      {fmt(evidenceItem.date)}
+                    </span>
                     <SourceTag source={evidenceItem.source} />
                   </span>
                 </p>
-                <Button variant="secondary" className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => setHighlight(null)}>
+                <Button
+                  variant="secondary"
+                  className="ht-btn ht-focus rounded-full"
+                  style={{ minHeight: 44 }}
+                  onClick={() => setHighlight(null)}
+                >
                   <X size={14} aria-hidden="true" /> Clear highlight
                 </Button>
               </section>
             ) : null}
 
             {refused ? (
-              <div className="ht-enter p-6" style={{ border: "1px solid " + LINE, borderRadius: 40 }} role="alert">
+              <div
+                className="ht-enter p-6"
+                style={{ border: "1px solid " + LINE, borderRadius: 40 }}
+                role="alert"
+              >
                 {block === "clinician" ? (
                   <Empty
                     title="That page is for clinicians"
-                    description={"You're signed in as " + viewer.name + ", a patient persona. Dr. Patel or Dr. Chen can open the patient list. Switch persona to continue as a clinician."}
-                    action={<Button className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => navigate("persona-picker")}>Switch persona</Button>}
+                    description={
+                      "You're signed in as " +
+                      viewer.name +
+                      ", a patient persona. Dr. Patel or Dr. Chen can open the patient list. Switch persona to continue as a clinician."
+                    }
+                    action={
+                      <Button
+                        className="ht-btn ht-focus rounded-full"
+                        style={{ minHeight: 44 }}
+                        onClick={() => navigate("persona-picker")}
+                      >
+                        Switch persona
+                      </Button>
+                    }
                   />
                 ) : (
                   <Empty
                     title="This timeline belongs to someone else"
-                    description={"You're signed in as " + viewer.name + ". A patient persona opens only its own records. Clinician personas can open any of the six synthetic patients."}
-                    action={<Button className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => changeSubject(viewer.patientId)}>Back to your timeline</Button>}
+                    description={
+                      "You're signed in as " +
+                      viewer.name +
+                      ". A patient persona opens only its own records. Clinician personas can open any of the six synthetic patients."
+                    }
+                    action={
+                      <Button
+                        className="ht-btn ht-focus rounded-full"
+                        style={{ minHeight: 44 }}
+                        onClick={() => changeSubject(viewer.patientId)}
+                      >
+                        Back to your timeline
+                      </Button>
+                    }
                   />
                 )}
               </div>
             ) : (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 id="timeline-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>Timeline</h2>
+                  <h2 id="timeline-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>
+                    Timeline
+                  </h2>
                   <Button
                     variant="secondary"
                     className="ht-btn ht-focus rounded-full"
                     style={{ minHeight: 44 }}
                     onClick={() => setNewestFirst(!newestFirst)}
-                    aria-label={newestFirst ? "Ordered newest first. Switch to oldest first" : "Ordered oldest first. Switch to newest first"}
+                    aria-label={
+                      newestFirst
+                        ? "Ordered newest first. Switch to oldest first"
+                        : "Ordered oldest first. Switch to newest first"
+                    }
                   >
                     {newestFirst ? "Newest first" : "Oldest first"}
                     <ChevronDown
                       size={14}
                       aria-hidden="true"
                       className="ht-chev"
-                      style={{ transform: newestFirst ? "none" : "rotate(180deg)", transition: "transform 180ms ease" }}
+                      style={{
+                        transform: newestFirst ? "none" : "rotate(180deg)",
+                        transition: "transform 180ms ease",
+                      }}
                     />
                   </Button>
                 </div>
@@ -328,9 +524,16 @@ export default function Screen() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="ht-search" className="sr-only">Search the timeline</Label>
+                    <Label htmlFor="ht-search" className="sr-only">
+                      Search the timeline
+                    </Label>
                     <div className="relative">
-                      <Search size={14} aria-hidden="true" className="pointer-events-none absolute" style={{ left: 16, top: 15, color: "var(--brand-fg-muted)" }} />
+                      <Search
+                        size={14}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute"
+                        style={{ left: 16, top: 15, color: "var(--brand-fg-muted)" }}
+                      />
                       <Input
                         id="ht-search"
                         value={query}
@@ -343,49 +546,128 @@ export default function Screen() {
                   </div>
                 </div>
 
-                <p className="mt-3" style={{ fontSize: 13, color: "var(--brand-fg-muted)", fontVariantNumeric: "tabular-nums" }} aria-live="polite">
-                  Showing {shown.length} of {all.length} entries, {newestFirst ? "newest" : "oldest"} first.
+                <p
+                  className="mt-3"
+                  style={{
+                    fontSize: 13,
+                    color: "var(--brand-fg-muted)",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                  aria-live="polite"
+                >
+                  Showing {shown.length} of {all.length} entries,{" "}
+                  {newestFirst ? "newest" : "oldest"} first.
                 </p>
 
                 {PARTIAL[subject] && !loading ? (
-                  <div className="mt-4 flex items-start gap-3 p-5" style={{ border: "1px solid " + LINE, borderRadius: 40, paddingLeft: 24, paddingRight: 24, fontSize: 13 }} role="status">
+                  <div
+                    className="mt-4 flex items-start gap-3 p-5"
+                    style={{
+                      border: "1px solid " + LINE,
+                      borderRadius: 40,
+                      paddingLeft: 24,
+                      paddingRight: 24,
+                      fontSize: 13,
+                    }}
+                    role="status"
+                  >
                     <Clock size={16} aria-hidden="true" className="mt-1 shrink-0" />
                     <span>{PARTIAL[subject]}</span>
                   </div>
                 ) : null}
 
                 {hiHidden && !loading ? (
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 p-5" style={{ border: "1px solid " + LINE, borderRadius: 40, paddingLeft: 24, paddingRight: 24, fontSize: 13 }} role="status">
-                    <span>The entry from the evidence link is hidden by your filter or search.</span>
-                    <Button variant="secondary" className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => { setTab("all"); setQuery(""); }}>
+                  <div
+                    className="mt-4 flex flex-wrap items-center justify-between gap-3 p-5"
+                    style={{
+                      border: "1px solid " + LINE,
+                      borderRadius: 40,
+                      paddingLeft: 24,
+                      paddingRight: 24,
+                      fontSize: 13,
+                    }}
+                    role="status"
+                  >
+                    <span>
+                      The entry from the evidence link is hidden by your filter or search.
+                    </span>
+                    <Button
+                      variant="secondary"
+                      className="ht-btn ht-focus rounded-full"
+                      style={{ minHeight: 44 }}
+                      onClick={() => {
+                        setTab("all");
+                        setQuery("");
+                      }}
+                    >
                       Show all entries
                     </Button>
                   </div>
                 ) : null}
 
                 {loading ? (
-                  <ol className="mt-6 space-y-4" aria-busy="true" aria-label="Loading your timeline">
+                  <ol
+                    className="mt-6 space-y-4"
+                    aria-busy="true"
+                    aria-label="Loading your timeline"
+                  >
                     {[0, 1, 2].map((n) => (
-                      <li key={n} className="ht-skel p-6" style={{ border: "1px solid " + LINE, borderRadius: 40, height: 112 }}>
-                        <div style={{ height: 12, width: 96, borderRadius: 40, background: TINT }} />
-                        <div className="mt-3" style={{ height: 16, width: "70%", borderRadius: 40, background: TINT }} />
-                        <div className="mt-2" style={{ height: 12, width: "40%", borderRadius: 40, background: TINT }} />
+                      <li
+                        key={n}
+                        className="ht-skel p-6"
+                        style={{ border: "1px solid " + LINE, borderRadius: 40, height: 112 }}
+                      >
+                        <div
+                          style={{ height: 12, width: 96, borderRadius: 40, background: TINT }}
+                        />
+                        <div
+                          className="mt-3"
+                          style={{ height: 16, width: "70%", borderRadius: 40, background: TINT }}
+                        />
+                        <div
+                          className="mt-2"
+                          style={{ height: 12, width: "40%", borderRadius: 40, background: TINT }}
+                        />
                       </li>
                     ))}
                   </ol>
                 ) : shown.length === 0 ? (
-                  <div className="mt-6 p-6" style={{ border: "1px solid " + LINE, borderRadius: 40 }}>
+                  <div
+                    className="mt-6 p-6"
+                    style={{ border: "1px solid " + LINE, borderRadius: 40 }}
+                  >
                     <Empty
                       title="Nothing matches that search"
                       description="No entry has those words in its description or provider. Clear the search or show every source to see the whole list."
-                      action={<Button variant="secondary" className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={() => { setTab("all"); setQuery(""); }}>Clear search and filter</Button>}
+                      action={
+                        <Button
+                          variant="secondary"
+                          className="ht-btn ht-focus rounded-full"
+                          style={{ minHeight: 44 }}
+                          onClick={() => {
+                            setTab("all");
+                            setQuery("");
+                          }}
+                        >
+                          Clear search and filter
+                        </Button>
+                      }
                     />
                   </div>
                 ) : (
                   <div key={subject + String(newestFirst)} className="ht-enter mt-6 space-y-6">
                     {groups.map((g) => (
                       <section key={g.year} aria-label={"Entries from " + g.year}>
-                        <h3 style={{ fontSize: 15, fontWeight: 600, fontVariantNumeric: "tabular-nums", color: "var(--brand-fg-muted)" }}>{g.year}</h3>
+                        <h3
+                          style={{
+                            fontSize: 15,
+                            fontWeight: 600,
+                            fontVariantNumeric: "tabular-nums",
+                            color: "var(--brand-fg-muted)",
+                          }}
+                        >
+                          {g.year}
+                        </h3>
                         <ol className="mt-3 space-y-3">
                           {g.items.map((i) => {
                             const isHi = isClinician && i.id === highlight;
@@ -408,17 +690,42 @@ export default function Screen() {
                                   }}
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <time dateTime={i.date} style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{fmt(i.date)}</time>
+                                    <time
+                                      dateTime={i.date}
+                                      style={{
+                                        fontSize: 13,
+                                        fontWeight: 600,
+                                        fontVariantNumeric: "tabular-nums",
+                                      }}
+                                    >
+                                      {fmt(i.date)}
+                                    </time>
                                     <span className="flex flex-wrap items-center gap-2">
                                       {isHi ? (
-                                        <span className="rounded-full px-3 py-1" style={{ fontSize: 13, background: TINT, border: "1px solid " + LINE }}>Evidence link lands here</span>
+                                        <span
+                                          className="rounded-full px-3 py-1"
+                                          style={{
+                                            fontSize: 13,
+                                            background: TINT,
+                                            border: "1px solid " + LINE,
+                                          }}
+                                        >
+                                          Evidence link lands here
+                                        </span>
                                       ) : null}
                                       <SourceTag source={i.source} />
                                     </span>
                                   </div>
-                                  <p className="mt-2" style={{ fontSize: 15, fontWeight: 500 }}>{i.desc}</p>
-                                  <p className="mt-1" style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
-                                    {i.provider ? "Provider: " + i.provider : "Provider not listed on this entry"}
+                                  <p className="mt-2" style={{ fontSize: 15, fontWeight: 500 }}>
+                                    {i.desc}
+                                  </p>
+                                  <p
+                                    className="mt-1"
+                                    style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}
+                                  >
+                                    {i.provider
+                                      ? "Provider: " + i.provider
+                                      : "Provider not listed on this entry"}
                                   </p>
                                 </article>
                               </li>
@@ -434,28 +741,72 @@ export default function Screen() {
           </main>
 
           <aside className="space-y-6" aria-label="About this timeline">
-            <section className="p-6" style={{ border: "1px solid " + LINE, borderRadius: 40, paddingLeft: 24, paddingRight: 24 }}>
-              <h2 style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>Where entries come from</h2>
+            <section
+              className="p-6"
+              style={{
+                border: "1px solid " + LINE,
+                borderRadius: 40,
+                paddingLeft: 24,
+                paddingRight: 24,
+              }}
+            >
+              <h2 style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>
+                Where entries come from
+              </h2>
               <dl className="mt-4 space-y-4">
                 <div>
-                  <dt><SourceTag source="R" /></dt>
-                  <dd className="mt-2" style={{ fontSize: 13, color: "var(--brand-fg-muted)", fontVariantNumeric: "tabular-nums" }}>
-                    <strong style={{ color: "var(--brand-fg)" }}>{refused ? "-" : nRecord} entries.</strong> Taken from your care team's electronic health record.
+                  <dt>
+                    <SourceTag source="R" />
+                  </dt>
+                  <dd
+                    className="mt-2"
+                    style={{
+                      fontSize: 13,
+                      color: "var(--brand-fg-muted)",
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  >
+                    <strong style={{ color: "var(--brand-fg)" }}>
+                      {refused ? "-" : nRecord} entries.
+                    </strong>{" "}
+                    Taken from your care team's electronic health record.
                   </dd>
                 </div>
                 <div>
-                  <dt><SourceTag source="C" /></dt>
-                  <dd className="mt-2" style={{ fontSize: 13, color: "var(--brand-fg-muted)", fontVariantNumeric: "tabular-nums" }}>
-                    <strong style={{ color: "var(--brand-fg)" }}>{refused ? "-" : nClaim} entries.</strong> Taken from claims your insurer received. A visit can show up as both, and each keeps its own tag.
+                  <dt>
+                    <SourceTag source="C" />
+                  </dt>
+                  <dd
+                    className="mt-2"
+                    style={{
+                      fontSize: 13,
+                      color: "var(--brand-fg-muted)",
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  >
+                    <strong style={{ color: "var(--brand-fg)" }}>
+                      {refused ? "-" : nClaim} entries.
+                    </strong>{" "}
+                    Taken from claims your insurer received. A visit can show up as both, and each
+                    keeps its own tag.
                   </dd>
                 </div>
               </dl>
               <p className="mt-4" style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
-                Care you paid for yourself, such as cash-pay visits, won't appear in claims. If something is missing, tell your clinician.
+                Care you paid for yourself, such as cash-pay visits, won't appear in claims. If
+                something is missing, tell your clinician.
               </p>
             </section>
 
-            <section className="p-6" style={{ border: "1px solid " + LINE, borderRadius: 40, paddingLeft: 24, paddingRight: 24 }}>
+            <section
+              className="p-6"
+              style={{
+                border: "1px solid " + LINE,
+                borderRadius: 40,
+                paddingLeft: 24,
+                paddingRight: 24,
+              }}
+            >
               <h2 style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>Demo session</h2>
               <p className="mt-2" style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
                 Stands in for sign-in. No password is asked for or stored.
@@ -463,22 +814,51 @@ export default function Screen() {
               <div className="mt-4 space-y-4">
                 <div>
                   <Label htmlFor="ht-viewer">Viewing as</Label>
-                  <select id="ht-viewer" className="ht-focus mt-1" style={selectStyle} value={viewerId} onChange={(e) => changeViewer(e.target.value)}>
+                  <select
+                    id="ht-viewer"
+                    className="ht-focus mt-1"
+                    style={selectStyle}
+                    value={viewerId}
+                    onChange={(e) => changeViewer(e.target.value)}
+                  >
                     <optgroup label="Patients">
-                      {VIEWERS.filter((v) => v.role === "patient").map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                      {VIEWERS.filter((v) => v.role === "patient").map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.label}
+                        </option>
+                      ))}
                     </optgroup>
                     <optgroup label="Clinicians">
-                      {VIEWERS.filter((v) => v.role === "clinician").map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                      {VIEWERS.filter((v) => v.role === "clinician").map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.label}
+                        </option>
+                      ))}
                     </optgroup>
                   </select>
                 </div>
                 <div>
                   <Label htmlFor="ht-subject">Open the timeline of</Label>
-                  <select id="ht-subject" className="ht-focus mt-1" style={selectStyle} value={subject} onChange={(e) => changeSubject(e.target.value)}>
-                    {PATIENTS.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.synth})</option>)}
+                  <select
+                    id="ht-subject"
+                    className="ht-focus mt-1"
+                    style={selectStyle}
+                    value={subject}
+                    onChange={(e) => changeSubject(e.target.value)}
+                  >
+                    {PATIENTS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.synth})
+                      </option>
+                    ))}
                   </select>
                 </div>
-                <Button variant="secondary" className="ht-btn ht-focus rounded-full" style={{ minHeight: 44 }} onClick={tryClinicianPage}>
+                <Button
+                  variant="secondary"
+                  className="ht-btn ht-focus rounded-full"
+                  style={{ minHeight: 44 }}
+                  onClick={tryClinicianPage}
+                >
                   <Users size={14} aria-hidden="true" /> Open the patient list
                 </Button>
               </div>
@@ -486,9 +866,19 @@ export default function Screen() {
           </aside>
         </div>
 
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 pt-6" style={{ borderTop: "1px solid " + LINE, fontSize: 13, color: "var(--brand-fg-muted)" }}>
-          <span>DiagnosAI v2.0. Synthetic data only. This page organizes records and does not interpret them.</span>
-          <button className="ht-btn ht-focus rounded-full px-4 underline" style={{ minHeight: 44 }} onClick={() => navigate("code-lists")}>
+        <footer
+          className="mt-10 flex flex-wrap items-center justify-between gap-3 pt-6"
+          style={{ borderTop: "1px solid " + LINE, fontSize: 13, color: "var(--brand-fg-muted)" }}
+        >
+          <span>
+            DiagnosAI v2.0. Synthetic data only. This page organizes records and does not interpret
+            them.
+          </span>
+          <button
+            className="ht-btn ht-focus rounded-full px-4 underline"
+            style={{ minHeight: 44 }}
+            onClick={() => navigate("code-lists")}
+          >
             View axSpA code lists
           </button>
         </footer>
