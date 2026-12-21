@@ -59,6 +59,22 @@ class LoadRun(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     messages: Mapped[list] = mapped_column(JSON, nullable=False)
     ran_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    source_kind: Mapped[str] = mapped_column(String(16), nullable=False, default="fhir")
+    skipped_rows: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+
+
+class ClaimLine(Base):
+    __tablename__ = "claim_line"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, nullable=False)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("patient.id"), nullable=False, index=True)
+    load_run_id: Mapped[str] = mapped_column(ForeignKey("load_run.id"), nullable=False)
+    row_number: Mapped[int] = mapped_column(nullable=False)
+    source_file: Mapped[str] = mapped_column(String(255), nullable=False)
+    service_date: Mapped[date] = mapped_column(Date, nullable=False)
+    provider: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    diagnosis_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    claim_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class TimelineItem(Base):
@@ -70,6 +86,7 @@ class TimelineItem(Base):
     fhir_resource_id: Mapped[str | None] = mapped_column(
         ForeignKey("fhir_resource.id"), nullable=True
     )
+    claim_line_id: Mapped[str | None] = mapped_column(ForeignKey("claim_line.id"), nullable=True)
     item_date: Mapped[date] = mapped_column(Date, nullable=False)
     description: Mapped[str] = mapped_column(String(500), nullable=False)
     provider: Mapped[str | None] = mapped_column(String(255), nullable=True)

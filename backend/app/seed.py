@@ -18,9 +18,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import ADMIN_ROLE, USER_ROLE, ensure_user
+from app.claims_loader import load_persona_claims
 from app.database import SessionLocal
 from app.fhir.loader import REJECTED, _record_run, load_persona_bundle
-from app.models import Patient
+from app.models import ClaimLine, Patient
 
 
 @dataclass(frozen=True)
@@ -72,10 +73,30 @@ def seed_personas(session: Session, directory: Path = PERSONA_BUNDLE_DIR) -> int
     return loaded
 
 
+PERSONA_CLAIMS_DIR = Path(__file__).resolve().parent / "data" / "claims"
+
+
+def seed_claims(session: Session, directory: Path = PERSONA_CLAIMS_DIR) -> int:
+    """Load each <persona_id>.csv of claims whose patient is loaded and has no claims yet."""
+    if not directory.is_dir():
+        return 0
+    loaded = 0
+    for path in sorted(directory.glob("*.csv")):
+        patient = session.scalar(select(Patient).where(Patient.persona_id == path.stem))
+        if patient is None or session.scalar(
+            select(ClaimLine.id).where(ClaimLine.patient_id == patient.id).limit(1)
+        ):
+            continue
+        load_persona_claims(session, path.stem, path.read_text(encoding="utf-8"), path.name)
+        loaded += 1
+    return loaded
+
+
 def seed_from_env() -> int:
     with SessionLocal() as session:
         created = seed(session)
         seed_personas(session)
+        seed_claims(session)
         session.commit()
     return created
 
