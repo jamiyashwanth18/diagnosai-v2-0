@@ -51,6 +51,22 @@ class FhirResource(Base):
     raw: Mapped[dict] = mapped_column(JSON, nullable=False)
 
 
+class ExtractedFinding(Base):
+    __tablename__ = "extracted_finding"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, nullable=False)
+    fhir_resource_id: Mapped[str] = mapped_column(
+        ForeignKey("fhir_resource.id"), nullable=False, index=True
+    )
+    patient_id: Mapped[str] = mapped_column(ForeignKey("patient.id"), nullable=False, index=True)
+    code: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[str] = mapped_column(String(128), nullable=False)
+    negated: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    laterality: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    snippet: Mapped[str] = mapped_column(String(500), nullable=False)
+    method: Mapped[str] = mapped_column(String(16), nullable=False)
+
+
 class LoadRun(Base):
     __tablename__ = "load_run"
 
