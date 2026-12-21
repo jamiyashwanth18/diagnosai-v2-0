@@ -8,14 +8,19 @@ Idempotent: a user whose email exists is left as it is, and a pair that is not s
 nothing. Runs at startup (app/main.py) and on demand: `python -m app.seed`.
 """
 
+import json
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import ADMIN_ROLE, USER_ROLE, ensure_user
 from app.database import SessionLocal
+from app.fhir.loader import REJECTED, _record_run, load_persona_bundle
+from app.models import Patient
 
 
 @dataclass(frozen=True)
@@ -43,9 +48,34 @@ def seed(session: Session, settings: Mapping[str, str] | None = None) -> int:
     return created
 
 
+PERSONA_BUNDLE_DIR = Path(__file__).resolve().parent / "data" / "fhir"
+
+
+def seed_personas(session: Session, directory: Path = PERSONA_BUNDLE_DIR) -> int:
+    """Load each persona bundle (<persona_id>.json) not loaded yet. A bad bundle is
+    recorded as a rejected load_run and skipped. Returns how many were loaded."""
+    if not directory.is_dir():
+        return 0
+    loaded = 0
+    for path in sorted(directory.glob("*.json")):
+        persona_id = path.stem
+        if session.scalar(select(Patient).where(Patient.persona_id == persona_id)):
+            continue
+        try:
+            bundle = json.loads(path.read_text(encoding="utf-8"))
+            load_persona_bundle(session, persona_id, bundle, path.name)
+            loaded += 1
+        except json.JSONDecodeError as error:
+            _record_run(session, persona_id, REJECTED, [f"Not valid JSON: {error}"])
+        except Exception:  # noqa: BLE001 - the load_run holds the reason
+            continue
+    return loaded
+
+
 def seed_from_env() -> int:
     with SessionLocal() as session:
         created = seed(session)
+        seed_personas(session)
         session.commit()
     return created
 
