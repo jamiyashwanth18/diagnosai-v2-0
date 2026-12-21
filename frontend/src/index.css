@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #2563eb;
-  --brand-accent: #7c3aed;
-  --brand-neutral: #64748b;
-  --brand-radius: 0.5rem;
-  --brand-font-heading: system-ui, sans-serif;
-  --brand-font-body: system-ui, sans-serif;
+  --brand-primary: #202020;
+  --brand-accent: #171717;
+  --brand-neutral: #666666;
+  --brand-radius: 40px;
+  --brand-font-heading: inter, "inter Fallback", Arial, Helvetica, sans-serif;
+  --brand-font-body: inter, "inter Fallback", Arial, Helvetica, sans-serif;
   --brand-surface: #ffffff;
   --brand-border: #e2e8f0;
   --brand-fg: #0f172a;
