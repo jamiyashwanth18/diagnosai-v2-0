@@ -21,6 +21,27 @@ class StubResponse(ApiModel):
     detail: str = "Scaffolded from the approved API spec; no behaviour yet."
 
 
+class PersonaItem(ApiModel):
+    """One hero patient in the persona picker."""
+
+    name: str
+    synth_hero_id: str
+    available: bool
+    unavailable_reason: str | None = None
+
+
+class ClinicianRole(ApiModel):
+    """One clinician role the demo user can take."""
+
+    key: str
+    label: str
+
+
+class PersonaListResponse(ApiModel):
+    patients: list[PersonaItem]
+    roles: list[ClinicianRole]
+
+
 class UserCreate(ApiModel):
     email: str
     role: str

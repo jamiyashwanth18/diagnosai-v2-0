@@ -29,6 +29,16 @@ class Patient(Base):
     loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
+class DemoPersona(Base):
+    __tablename__ = "demo_persona"
+
+    persona_id: Mapped[str] = mapped_column(String(32), primary_key=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    available: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    unavailable_reason: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class FhirBundle(Base):
     __tablename__ = "fhir_bundle"
 

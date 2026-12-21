@@ -6,32 +6,13 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Switch, Avatar } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Check, FileText, ArrowRight, AlertCircle } = Icons;
 
 const LINE = "1px solid color-mix(in srgb, var(--brand-fg) 20%, transparent)";
-
-const PATIENTS = [
-  { id: "synth-hero-01", name: "Marcus", available: true },
-  { id: "synth-hero-02", name: "Priya", available: true },
-  { id: "synth-hero-03", name: "Hannah", available: true },
-  { id: "synth-hero-04", name: "Maya", available: true },
-  { id: "synth-hero-05", name: "Luis", available: true },
-  {
-    id: "synth-hero-06",
-    name: "Dana",
-    available: false,
-    reason: "The claims file synth-hero-06-claims.csv was not found, so this case cannot be built. The other five personas are not affected.",
-  },
-];
-
-const CLINICIANS = [
-  { id: "dr-patel", name: "Dr. Patel", title: "Primary care physician (PCP)" },
-  { id: "dr-chen", name: "Dr. Chen", title: "Rheumatologist" },
-];
 
 function SkeletonCard() {
   return (
@@ -39,16 +20,47 @@ function SkeletonCard() {
       className="flex items-center gap-4 p-6 yh-pulse"
       style={{ border: LINE, borderRadius: 40, minHeight: 112 }}
     >
-      <div style={{ width: 40, height: 40, borderRadius: 9999, background: "color-mix(in srgb, var(--brand-fg) 12%, transparent)" }} />
+      <div
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 9999,
+          background: "color-mix(in srgb, var(--brand-fg) 12%, transparent)",
+        }}
+      />
       <div className="flex-1">
-        <div style={{ height: 12, width: "50%", borderRadius: 9999, background: "color-mix(in srgb, var(--brand-fg) 12%, transparent)" }} />
-        <div className="mt-2" style={{ height: 12, width: "75%", borderRadius: 9999, background: "color-mix(in srgb, var(--brand-fg) 8%, transparent)" }} />
+        <div
+          style={{
+            height: 12,
+            width: "50%",
+            borderRadius: 9999,
+            background: "color-mix(in srgb, var(--brand-fg) 12%, transparent)",
+          }}
+        />
+        <div
+          className="mt-2"
+          style={{
+            height: 12,
+            width: "75%",
+            borderRadius: 9999,
+            background: "color-mix(in srgb, var(--brand-fg) 8%, transparent)",
+          }}
+        />
       </div>
     </div>
   );
 }
 
-function PersonaCard({ name, subtitle, selected, onSelect, continueLabel, onContinue, onClear, note }) {
+function PersonaCard({
+  name,
+  subtitle,
+  selected,
+  onSelect,
+  continueLabel,
+  onContinue,
+  onClear,
+  note,
+}) {
   return (
     <li
       className="yh-card flex flex-col"
@@ -68,10 +80,16 @@ function PersonaCard({ name, subtitle, selected, onSelect, continueLabel, onCont
       >
         <Avatar name={name} className="shrink-0" />
         <span className="flex-1 min-w-0">
-          <span className="block" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>{name}</span>
+          <span className="block" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>
+            {name}
+          </span>
           <span
             className="block mt-1"
-            style={{ fontSize: 13, color: selected ? "inherit" : "var(--brand-fg-muted)", opacity: selected ? 0.8 : 1 }}
+            style={{
+              fontSize: 13,
+              color: selected ? "inherit" : "var(--brand-fg-muted)",
+              opacity: selected ? 0.8 : 1,
+            }}
           >
             {subtitle}
           </span>
@@ -115,7 +133,13 @@ function PersonaCard({ name, subtitle, selected, onSelect, continueLabel, onCont
               type="button"
               onClick={onClear}
               className="yh-focus yh-btn px-4"
-              style={{ minHeight: 44, borderRadius: 9999, fontSize: 15, color: "inherit", border: "1px solid var(--brand-bg)" }}
+              style={{
+                minHeight: 44,
+                borderRadius: 9999,
+                fontSize: 15,
+                color: "inherit",
+                border: "1px solid var(--brand-bg)",
+              }}
             >
               Clear choice
             </button>
@@ -131,17 +155,35 @@ export default function Screen() {
   const [loaded, setLoaded] = React.useState(false);
   const [selected, setSelected] = React.useState(null);
   const [recheck, setRecheck] = React.useState("idle");
+  const [data, setData] = React.useState({ patients: [], roles: [] });
+  const [loadError, setLoadError] = React.useState("");
+  const [reloadKey, setReloadKey] = React.useState(0);
 
   React.useEffect(() => {
-    const t = setTimeout(() => setLoaded(true), 600);
-    return () => clearTimeout(t);
-  }, []);
+    let live = true;
+    api.GET("/personas").then((res) => {
+      if (!live) return;
+      if (res.data) {
+        setData(res.data);
+        setLoadError("");
+      } else {
+        setLoadError("The persona list could not be loaded.");
+      }
+      setLoaded(true);
+      setRecheck((r) => (r === "checking" ? "done" : r));
+    });
+    return () => {
+      live = false;
+    };
+  }, [reloadKey]);
 
-  React.useEffect(() => {
-    if (recheck !== "checking") return undefined;
-    const t = setTimeout(() => setRecheck("done"), 900);
-    return () => clearTimeout(t);
-  }, [recheck]);
+  const PATIENTS = data.patients.map((p) => ({
+    id: p.synthHeroId,
+    name: p.name,
+    available: p.available,
+    reason: p.unavailableReason || "This persona's files could not be loaded.",
+  }));
+  const CLINICIANS = data.roles.map((r) => ({ id: r.key, name: r.label, title: "Clinician" }));
 
   const selectedName = (() => {
     const p = PATIENTS.find((x) => x.id === selected);
@@ -151,7 +193,15 @@ export default function Screen() {
   })();
 
   return (
-    <div style={{ fontFamily: brand.fontBody, backgroundColor: "var(--brand-bg)", color: "var(--brand-fg)", fontSize: 15, lineHeight: 1.5 }}>
+    <div
+      style={{
+        fontFamily: brand.fontBody,
+        backgroundColor: "var(--brand-bg)",
+        color: "var(--brand-fg)",
+        fontSize: 15,
+        lineHeight: 1.5,
+      }}
+    >
       <style>{`
         .yh-focus:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
         .yh-card { transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease; }
@@ -171,11 +221,17 @@ export default function Screen() {
       `}</style>
 
       <div className="mx-auto w-full" style={{ maxWidth: 1440 }}>
-        <header className="flex flex-col gap-6 p-6 lg:flex-row lg:items-end lg:justify-between" style={{ paddingTop: 40, paddingBottom: 24 }}>
+        <header
+          className="flex flex-col gap-6 p-6 lg:flex-row lg:items-end lg:justify-between"
+          style={{ paddingTop: 40, paddingBottom: 24 }}
+        >
           <div className="max-w-2xl">
-            <h1 style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>Who is using the demo?</h1>
+            <h1 style={{ fontSize: 28, fontWeight: 600, lineHeight: 1.2 }}>
+              Who is using the demo?
+            </h1>
             <p className="mt-2" style={{ color: "var(--brand-fg-muted)" }}>
-              Choose a patient to see their health story, or a clinician to see the patient list. No password is asked and none is stored.
+              Choose a patient to see their health story, or a clinician to see the patient list. No
+              password is asked and none is stored.
             </p>
           </div>
           <p
@@ -195,7 +251,9 @@ export default function Screen() {
         <main className="flex flex-col gap-10 px-6 pb-10">
           <section aria-labelledby="patients-h">
             <div className="mb-4 flex flex-col gap-1">
-              <h2 id="patients-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>Patients</h2>
+              <h2 id="patients-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>
+                Patients
+              </h2>
               <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
                 A patient persona opens only that patient's own records and insurance claims.
               </p>
@@ -205,12 +263,15 @@ export default function Screen() {
               <div aria-busy="true" aria-label="Loading personas">
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <li key={i}><SkeletonCard /></li>
+                    <li key={i}>
+                      <SkeletonCard />
+                    </li>
                   ))}
                 </ul>
               </div>
             ) : (
               <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {loadError ? <li role="alert">{loadError}</li> : null}
                 {PATIENTS.map((p) =>
                   p.available ? (
                     <PersonaCard
@@ -232,36 +293,68 @@ export default function Screen() {
                       <div className="flex items-center gap-4">
                         <Avatar name={p.name} className="shrink-0 opacity-50" />
                         <div className="flex-1 min-w-0">
-                          <h3 style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2, color: "var(--brand-fg-muted)" }}>{p.name}</h3>
-                          <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>Patient, {p.id}</p>
+                          <h3
+                            style={{
+                              fontSize: 24,
+                              fontWeight: 600,
+                              lineHeight: 1.2,
+                              color: "var(--brand-fg-muted)",
+                            }}
+                          >
+                            {p.name}
+                          </h3>
+                          <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
+                            Patient, {p.id}
+                          </p>
                         </div>
                         <span
                           className="inline-flex shrink-0 items-center gap-2 px-3"
-                          style={{ minHeight: 24, borderRadius: 9999, border: LINE, fontSize: 13, fontWeight: 600 }}
+                          style={{
+                            minHeight: 24,
+                            borderRadius: 9999,
+                            border: LINE,
+                            fontSize: 13,
+                            fontWeight: 600,
+                          }}
                         >
                           <AlertCircle className="w-4 h-4" aria-hidden="true" />
                           Unavailable
                         </span>
                       </div>
                       <p style={{ fontSize: 13 }}>
-                        <span style={{ fontWeight: 600 }}>Why: </span>{p.reason}
+                        <span style={{ fontWeight: 600 }}>Why: </span>
+                        {p.reason}
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => setRecheck("checking")}
+                          onClick={() => {
+                            setRecheck("checking");
+                            setReloadKey((k) => k + 1);
+                          }}
                           disabled={recheck === "checking"}
                           className="yh-focus yh-btn px-6"
-                          style={{ minHeight: 44, borderRadius: 9999, fontSize: 15, fontWeight: 600, border: "1px solid var(--brand-fg)", color: "var(--brand-fg)", background: "transparent" }}
+                          style={{
+                            minHeight: 44,
+                            borderRadius: 9999,
+                            fontSize: 15,
+                            fontWeight: 600,
+                            border: "1px solid var(--brand-fg)",
+                            color: "var(--brand-fg)",
+                            background: "transparent",
+                          }}
                         >
                           {recheck === "checking" ? "Checking files..." : "Check files again"}
                         </button>
-                        <span role="status" style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
-                          {recheck === "done" ? "Checked just now. The claims file is still missing." : ""}
+                        <span
+                          role="status"
+                          style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}
+                        >
+                          {recheck === "done" ? "Checked just now." : ""}
                         </span>
                       </div>
                     </li>
-                  )
+                  ),
                 )}
               </ul>
             )}
@@ -269,15 +362,25 @@ export default function Screen() {
 
           <section aria-labelledby="clinicians-h">
             <div className="mb-4 flex flex-col gap-1">
-              <h2 id="clinicians-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>Clinicians</h2>
+              <h2 id="clinicians-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>
+                Clinicians
+              </h2>
               <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
-                A clinician role opens the list of the six hero patients. Clinician sign-in is a stub.
+                A clinician role opens the list of the six hero patients. Clinician sign-in is a
+                stub.
               </p>
             </div>
             {!loaded ? (
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-                <li><SkeletonCard /></li>
-                <li><SkeletonCard /></li>
+              <ul
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                aria-hidden="true"
+              >
+                <li>
+                  <SkeletonCard />
+                </li>
+                <li>
+                  <SkeletonCard />
+                </li>
               </ul>
             ) : (
               <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -299,15 +402,27 @@ export default function Screen() {
           </section>
         </main>
 
-        <footer className="flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between" style={{ borderTop: LINE, paddingTop: 24, paddingBottom: 40 }}>
+        <footer
+          className="flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between"
+          style={{ borderTop: LINE, paddingTop: 24, paddingBottom: 40 }}
+        >
           <p style={{ fontSize: 13, color: "var(--brand-fg-muted)", maxWidth: 640 }}>
-            Choosing "Switch persona" anywhere in the app brings you back here, and the previous persona's view is closed. This demo connects to no live record system, insurer or health portal.
+            Choosing "Switch persona" anywhere in the app brings you back here, and the previous
+            persona's view is closed. This demo connects to no live record system, insurer or health
+            portal.
           </p>
           <button
             type="button"
             onClick={() => navigate("code-lists")}
             className="yh-focus yh-btn inline-flex items-center gap-2 self-start px-6"
-            style={{ minHeight: 44, borderRadius: 9999, fontSize: 15, border: LINE, color: "var(--brand-fg)", background: "transparent" }}
+            style={{
+              minHeight: 44,
+              borderRadius: 9999,
+              fontSize: 15,
+              border: LINE,
+              color: "var(--brand-fg)",
+              background: "transparent",
+            }}
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
             View axSpA code lists

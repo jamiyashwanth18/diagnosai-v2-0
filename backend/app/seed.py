@@ -22,6 +22,7 @@ from app.claims_loader import load_persona_claims
 from app.database import SessionLocal
 from app.fhir.loader import REJECTED, _record_run, load_persona_bundle
 from app.models import ClaimLine, Patient
+from app.personas.loader import load_personas
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,7 @@ def seed_from_env() -> int:
         created = seed(session)
         seed_personas(session)
         seed_claims(session)
+        load_personas(session)
         session.commit()
     return created
 

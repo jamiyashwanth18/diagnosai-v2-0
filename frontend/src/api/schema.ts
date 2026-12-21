@@ -38,6 +38,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/personas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Personas
+         * @description Six hero patients with availability, and the two clinician roles.
+         */
+        get: operations["list_personas_personas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -62,6 +82,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ClinicianRole
+         * @description One clinician role the demo user can take.
+         */
+        ClinicianRole: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** CurrentUser */
         CurrentUser: {
             /** Id */
@@ -87,6 +117,27 @@ export interface components {
         LoginResponse: {
             /** Token */
             token: string;
+        };
+        /**
+         * PersonaItem
+         * @description One hero patient in the persona picker.
+         */
+        PersonaItem: {
+            /** Name */
+            name: string;
+            /** Synthheroid */
+            synthHeroId: string;
+            /** Available */
+            available: boolean;
+            /** Unavailablereason */
+            unavailableReason?: string | null;
+        };
+        /** PersonaListResponse */
+        PersonaListResponse: {
+            /** Patients */
+            patients: components["schemas"]["PersonaItem"][];
+            /** Roles */
+            roles: components["schemas"]["ClinicianRole"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -155,6 +206,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentUser"];
+                };
+            };
+        };
+    };
+    list_personas_personas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonaListResponse"];
                 };
             };
         };

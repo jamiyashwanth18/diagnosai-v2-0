@@ -73,6 +73,28 @@
         ]
       }
     },
+    "/personas": {
+      "get": {
+        "tags": [
+          "Personas"
+        ],
+        "summary": "List Personas",
+        "description": "Six hero patients with availability, and the two clinician roles.",
+        "operationId": "list_personas_personas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonaListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -99,6 +121,25 @@
   },
   "components": {
     "schemas": {
+      "ClinicianRole": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "ClinicianRole",
+        "description": "One clinician role the demo user can take."
+      },
       "CurrentUser": {
         "properties": {
           "id": {
@@ -165,6 +206,65 @@
           "token"
         ],
         "title": "LoginResponse"
+      },
+      "PersonaItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "synthHeroId": {
+            "type": "string",
+            "title": "Synthheroid"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailableReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailablereason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "synthHeroId",
+          "available"
+        ],
+        "title": "PersonaItem",
+        "description": "One hero patient in the persona picker."
+      },
+      "PersonaListResponse": {
+        "properties": {
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/PersonaItem"
+            },
+            "type": "array",
+            "title": "Patients"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicianRole"
+            },
+            "type": "array",
+            "title": "Roles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients",
+          "roles"
+        ],
+        "title": "PersonaListResponse"
       },
       "ValidationError": {
         "properties": {

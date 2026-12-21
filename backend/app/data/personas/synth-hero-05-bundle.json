@@ -1,0 +1,34 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-5",
+    "name": [
+     {
+      "given": [
+       "Luis"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1965-01-15"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-5",
+    "subject": {
+     "reference": "Patient/pt-5"
+    },
+    "code": {
+     "text": "Chronic low back pain"
+    },
+    "onsetDateTime": "2015-03-01"
+   }
+  }
+ ]
+}

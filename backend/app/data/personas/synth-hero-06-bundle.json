@@ -1,0 +1,34 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-6",
+    "name": [
+     {
+      "given": [
+       "Dana"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1966-01-15"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-6",
+    "subject": {
+     "reference": "Patient/pt-6"
+    },
+    "code": {
+     "text": "Chronic low back pain"
+    },
+    "onsetDateTime": "2016-03-01"
+   }
+  }
+ ]
+}
