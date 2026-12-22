@@ -29,7 +29,7 @@ def test_ac016_patient_reads_own_timeline_in_order(client: TestClient, personas:
     assert body["order"] == "asc" and body["synthetic"] is True
     dates = [i["itemDate"] for i in body["items"]]
     assert dates and dates == sorted(dates)
-    assert {i["sourceTag"] for i in body["items"]} == {"record", "claim"}
+    assert {i["sourceTag"] for i in body["items"]} == {"FHIR record", "Claims"}
 
 
 def test_ac016_other_patient_is_403(client: TestClient, personas: None):

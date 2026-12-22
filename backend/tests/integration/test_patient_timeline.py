@@ -381,7 +381,7 @@ def test_tc084_counter_evidence_points_to_a_source_that_exists(client: TestClien
 def test_tc092_patient_reported_item_has_its_own_source_label(client: TestClient) -> None:
     headers, _ = _login(client, CLIN)
     items = _timeline(client, headers, "synth-hero-04", order="desc")["items"]
-    stiff = _find(items, "2023-02-20", "stiffness")
+    stiff = _find(items, "2023-02-20", "back stiff")
     others = {i["sourceTag"] for i in items if i["id"] != stiff["id"]}
     assert stiff["sourceTag"]
     assert "patient" in stiff["sourceTag"].lower()

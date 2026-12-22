@@ -5,8 +5,18 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.evidence.sources import PATIENT_REPORTED, PATIENT_REPORTED_MARK
 from app.models import ClaimLine, DemoPersona, Patient, TimelineItem
 from app.schemas import TimelineItemRead, TimelineResponse
+
+
+def _label(row: TimelineItem) -> str:
+    """The same source label the case evidence shows (app/evidence/sources.py)."""
+    if row.claim_line_id:
+        return "Claims"
+    if PATIENT_REPORTED_MARK in row.description.lower():
+        return PATIENT_REPORTED
+    return "FHIR record"
 
 
 def build_timeline(
@@ -19,7 +29,9 @@ def build_timeline(
         if claim_ids
         else {}
     )
-    rows.sort(key=lambda r: (r.item_date, r.id), reverse=order == "desc")
+    # Same-day ties: records before claims, in either direction (stable sort).
+    rows.sort(key=lambda r: (r.claim_line_id is not None, r.id))
+    rows.sort(key=lambda r: r.item_date, reverse=order == "desc")
     items = []
     for r in rows:
         claim = claims.get(r.claim_line_id) if r.claim_line_id else None
@@ -29,7 +41,7 @@ def build_timeline(
                 item_date=r.item_date,
                 description=r.description,
                 provider=r.provider,
-                source_tag=r.source_tag,
+                source_tag=_label(r),
                 diagnosis_code=claim.diagnosis_code if claim else None,
                 claim_type=claim.claim_type if claim else None,
                 focused=focus is not None and r.id == focus,
