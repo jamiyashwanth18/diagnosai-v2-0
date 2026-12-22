@@ -109,3 +109,53 @@ class UserRead(ApiModel):
     id: str
     email: str
     role: str
+
+
+class EvidenceItemRead(ApiModel):
+    """One piece of evidence, dated, tagged with its source and linked to its timeline item."""
+
+    label: str
+    detail: str | None = None
+    date: str | None = None
+    source: str
+    timeline_item_id: str | None = None
+
+
+class ConflictingLabelRead(ApiModel):
+    """Two records that name the same thing differently."""
+
+    label: str
+    sources: list[EvidenceItemRead] = []
+
+
+class WorkupSuggestionRead(ApiModel):
+    """A suggested next step, worded as decision support only."""
+
+    text: str
+    reason: str | None = None
+
+
+class CaseTierBlock(ApiModel):
+    """The first block of the case page: the tier (or 'Insufficient history') and its one-line reason."""
+
+    tier: str
+    reason: str
+
+
+class CaseSummaryResponse(ApiModel):
+    """The one-page case summary built from the patient's latest assessment."""
+
+    tier_block: CaseTierBlock
+    patient_id: str
+    patient_name: str
+    top_evidence: list[EvidenceItemRead] = []
+    evidence_for: list[EvidenceItemRead] = []
+    evidence_against: list[EvidenceItemRead] = []
+    conflicting_labels: list[ConflictingLabelRead] = []
+    criteria: list[CriterionResultRead] = []
+    spartan_points: int | None = None
+    spartan_threshold: int | None = None
+    alternative: str | None = None
+    suggested_workup: list[WorkupSuggestionRead] = []
+    what_we_need: list[str] = []
+    disclaimer: str

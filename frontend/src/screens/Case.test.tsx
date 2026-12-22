@@ -1,96 +1,75 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { api } from "@/api/client";
+import { apiError, apiOk } from "@/api/test-responses";
 
 import Case from "./Case";
 
+vi.mock("@/api/client", () => ({ api: { GET: vi.fn() } }));
+
+const ev = (label: string) => ({ label, source: "Lab result", date: "2025-02-11" });
+
+const body = (tier: string) => ({
+  tierBlock: { tier, reason: "Back pain with HLA-B27. Consider axSpA." },
+  patientId: "synth-hero-01",
+  patientName: "Marcus",
+  topEvidence: [ev("HLA-B27 positive")],
+  evidenceFor: [ev("Sacroiliitis on MRI")],
+  evidenceAgainst: [ev("CRP normal")],
+  conflictingLabels: [{ label: "Back pain vs strain", sources: [ev("Primary care note")] }],
+  criteria: [{ criterionKey: "A1", label: "Back pain 3+ months", met: true, cited: [] }],
+  suggestedWorkup: [{ text: "Repeat CRP", reason: "Check inflammation" }],
+  whatWeNeed: [],
+  disclaimer: "Decision support only.",
+});
+
 function renderIt() {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/case?patient=synth-hero-01"]}>
       <Case />
     </MemoryRouter>,
   );
 }
 
 describe("Case summary", () => {
-  it("[AC-026] shows the ASAS-style criterion as met and cites its data", async () => {
+  beforeEach(() => vi.mocked(api.GET).mockReset());
+
+  it("[AC-040] shows every section of the one-page case", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
     renderIt();
-    expect(await screen.findByText(/Cites: Back pain since age 22/)).toBeTruthy();
-    expect(screen.getByText("ASAS-style referral")).toBeTruthy();
+    expect(await screen.findByText(/HLA-B27 positive/)).toBeTruthy();
+    expect(screen.getByText(/Sacroiliitis on MRI/)).toBeTruthy();
+    expect(screen.getByText(/CRP normal/)).toBeTruthy();
+    expect(screen.getByText("Back pain vs strain")).toBeTruthy();
+    expect(screen.getByText(/Back pain 3\+ months: Met/)).toBeTruthy();
+    expect(screen.getByText(/Repeat CRP/)).toBeTruthy();
   });
 
-  it("[AC-031] shows the tier next to its reasons on the clinician screen only", async () => {
+  it("[AC-040] shows Insufficient history as the tier", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("Insufficient history")));
     renderIt();
-    expect(await screen.findByText("High")).toBeTruthy();
-    expect(screen.getAllByText(/Back pain since age 22/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/visible on clinician screens only/)).toBeTruthy();
+    expect(await screen.findByText("Insufficient history")).toBeTruthy();
   });
 
-  it("[AC-035] names osteitis condensans ilii for Hannah and keeps her out of High", async () => {
+  it("[AC-041] puts the tier and reason in the first block", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
     renderIt();
-    fireEvent.click(await screen.findByRole("button", { name: /Hannah/ }));
-    expect(await screen.findByText("Moderate")).toBeTruthy();
+    const block = await screen.findByLabelText("Risk tier");
+    expect(block.textContent).toContain("High");
+    expect(block.textContent).toContain("Consider axSpA");
     expect(
-      screen.getAllByText("Pattern consistent with osteitis condensans ilii").length,
-    ).toBeGreaterThan(0);
-    expect(screen.queryByText("High")).toBeNull();
+      block.compareDocumentPosition(screen.getByRole("heading", { name: "Top evidence" })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it("[AC-036] lists Dana's lab and NSAID counter-evidence", async () => {
-    renderIt();
-    fireEvent.click(await screen.findByRole("button", { name: /Dana/ }));
-    expect((await screen.findAllByText("No relief from two NSAID courses")).length).toBeGreaterThan(
-      0,
+  it("[AC-040] shows the server's error", async () => {
+    vi.mocked(api.GET).mockResolvedValue(
+      apiError({ detail: "Only clinicians can read the case." }, 403),
     );
-    expect(screen.getAllByText("CRP and ESR both normal").length).toBeGreaterThan(0);
-    expect(screen.queryByText("High")).toBeNull();
-  });
-
-  it("[AC-037] gives each counter-evidence item a source link", async () => {
     renderIt();
-    fireEvent.click(await screen.findByRole("button", { name: /Dana/ }));
-    expect(
-      (
-        await screen.findAllByRole("button", {
-          name: "View source for No relief from two NSAID courses in the timeline",
-        })
-      ).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByRole("button", {
-        name: "View source for CRP and ESR both normal in the timeline",
-      }).length,
-    ).toBeGreaterThan(0);
-  });
-
-  it("[AC-033] lists what we need, with the intake and older records, for Insufficient history", async () => {
-    renderIt();
-    fireEvent.click(screen.getByRole("button", { name: "Luis" }));
-    expect((await screen.findAllByText("What we need")).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Patient intake with back pain onset/)).toBeTruthy();
-    expect(screen.getByText(/Records from before March 2026/)).toBeTruthy();
-  });
-
-  it("[AC-038] cites uveitis among Maya's top evidence", async () => {
-    renderIt();
-    fireEvent.click(await screen.findByRole("button", { name: /Maya/ }));
-    const top = (await screen.findByText("Top evidence, ranked")).closest("section") as HTMLElement;
-    expect(within(top).getByText("Anterior uveitis, second episode")).toBeTruthy();
-    expect(within(top).getByText("Anterior uveitis, first episode")).toBeTruthy();
-  });
-
-  it("[AC-039] shows Maya's patient-reported stiffness with its own source label", async () => {
-    renderIt();
-    fireEvent.click(await screen.findByRole("button", { name: /Maya/ }));
-    const top = (await screen.findByText("Top evidence, ranked")).closest("section") as HTMLElement;
-    expect(within(top).getByText("Morning back stiffness for four years")).toBeTruthy();
-    expect(within(top).getAllByText("Pre-loaded intake answers").length).toBeGreaterThan(0);
-    expect(within(top).getAllByText("You told us").length).toBeGreaterThan(0);
-  });
-
-  it("[AC-027] shows the SPARTAN points total and the threshold of 3", async () => {
-    renderIt();
-    expect(await screen.findByText(/SPARTAN-style points: 7 of 8/)).toBeTruthy();
-    expect(screen.getByText(/The referral threshold is 3 points/)).toBeTruthy();
+    expect(await screen.findByText("Only clinicians can read the case.")).toBeTruthy();
   });
 });

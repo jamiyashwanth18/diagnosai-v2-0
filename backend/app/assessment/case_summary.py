@@ -1,0 +1,234 @@
+"""Builds the one-page case summary from a patient's latest assessments (decision support only)."""
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.assessment.needs import INSUFFICIENT, what_we_need
+from app.assessment.service import PACK, assess_risk_tier
+from app.engine.assessment import assess_with_counter_evidence
+from app.evidence.rules import top_evidence
+from app.evidence.sources import source_label
+from app.models import (
+    Assessment,
+    CriterionResult,
+    DemoPersona,
+    ExtractedFinding,
+    Patient,
+    TimelineItem,
+)
+from app.rules.pack import Evidence
+from app.rules.service import build_facts
+from app.schemas import (
+    CaseSummaryResponse,
+    CaseTierBlock,
+    ConflictingLabelRead,
+    CriterionResultRead,
+    EvidenceItemRead,
+    WorkupSuggestionRead,
+)
+
+TOP_COUNT = 5
+DISCLAIMER = (
+    "Decision support only. This summary does not diagnose and does not replace clinical judgement."
+)
+AXSPA_PACK = "axspa"
+
+
+def _timeline_id(db: Session, source: str) -> str | None:
+    kind, _, key = source.partition(":")
+    if kind == "extracted_finding":
+        finding = db.get(ExtractedFinding, key)
+        if finding is None:
+            return None
+        key, kind = finding.fhir_resource_id, "fhir_resource"
+    column = {
+        "fhir_resource": TimelineItem.fhir_resource_id,
+        "claim_line": TimelineItem.claim_line_id,
+    }.get(kind)
+    if column is None:
+        return None
+    return db.scalars(
+        select(TimelineItem.id).where(column == key).order_by(TimelineItem.id)
+    ).first()
+
+
+def _item(
+    db: Session, source: str, label: str, text: str | None, when: str | None
+) -> EvidenceItemRead:
+    ev = Evidence("", source, None, text or "")
+    return EvidenceItemRead(
+        label=label,
+        detail=text or None,
+        date=when,
+        source=source_label(ev),
+        timeline_item_id=_timeline_id(db, source),
+    )
+
+
+def _from_evidence(db: Session, e: Evidence, label: str | None = None) -> EvidenceItemRead:
+    text = e.text or (f"Claim {e.code}" if e.code else "")
+    item = _item(
+        db, e.source, label or text[:80] or e.kind, text, e.when.isoformat() if e.when else None
+    )
+    item.source = source_label(e)
+    return item
+
+
+def _from_cited(db: Session, c: dict, label: str | None = None) -> EvidenceItemRead:
+    text = c.get("text") or ""
+    return _item(
+        db,
+        c.get("source", ""),
+        label or c.get("label") or text[:80] or "Record",
+        text,
+        c.get("date"),
+    )
+
+
+def _tier_and_reason(tier: str, criteria: list[CriterionResult], alternative: str | None):
+    if alternative and tier == "High":
+        tier = "Moderate"
+    if tier == INSUFFICIENT:
+        return tier, "The records cover under 12 months, so no tier can be given yet."
+    met = [c.label for c in criteria if c.met]
+    if not met:
+        return tier, "No strong axial spondyloarthritis signals were found in the records."
+    return tier, "Signals found: " + "; ".join(met[:3]) + "."
+
+
+def _lookup_patient(db: Session, patient_id: str) -> Patient | None:
+    return (
+        db.get(Patient, patient_id)
+        or db.scalars(select(Patient).where(Patient.persona_id == patient_id)).first()
+    )
+
+
+def _latest(db: Session, patient_id: str, pack: str) -> Assessment | None:
+    return db.scalars(
+        select(Assessment).where(Assessment.patient_id == patient_id, Assessment.pack == pack)
+    ).first()
+
+
+def _results(db: Session, assessment: Assessment) -> list[CriterionResult]:
+    return list(
+        db.scalars(
+            select(CriterionResult)
+            .where(CriterionResult.assessment_id == assessment.id)
+            .order_by(CriterionResult.id)
+        ).all()
+    )
+
+
+def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
+    """Raises LookupError for an unknown patient. Missing assessments are run first."""
+    patient = _lookup_patient(db, patient_id)
+    if patient is None:
+        raise LookupError(patient_id)
+    pid = patient.id
+    axspa = _latest(db, pid, AXSPA_PACK) or assess_with_counter_evidence(db, pid)
+    risk = _latest(db, pid, PACK) or assess_risk_tier(db, pid)
+    risk_rows = _results(db, risk)
+    axspa_rows = _results(db, axspa)
+    tier, reason = _tier_and_reason(risk.tier, risk_rows, axspa.alternative)
+
+    criteria = []
+    for row in risk_rows + axspa_rows:
+        cited = [{**c, "timelineItemId": _timeline_id(db, c.get("source", ""))} for c in row.cited]
+        criteria.append(
+            CriterionResultRead(
+                criterion_key=row.criterion_key,
+                label=row.label,
+                met=row.met,
+                points=row.points,
+                cited=cited,
+            )
+        )
+
+    facts = build_facts(db, patient)
+    by_source = {e.source: e for e in facts.evidence}
+    ordered: list[EvidenceItemRead] = []
+    seen: set[str] = set()
+
+    def add(source: str, item: EvidenceItemRead) -> None:
+        if source and source not in seen:
+            seen.add(source)
+            ordered.append(item)
+
+    for t in top_evidence(facts.evidence):
+        e = by_source.get(t["source"])
+        if e:
+            add(t["source"], _from_evidence(db, e, t["label"]))
+    for row in risk_rows:
+        for c in row.cited if row.met else []:
+            add(c.get("source", ""), _from_cited(db, c, row.label))
+    live = [e for e in facts.evidence if not e.negated and e.text]
+    for e in sorted(live, key=lambda e: (e.when is None, e.when, e.source), reverse=False):
+        add(e.source, _from_evidence(db, e))
+    for e in facts.evidence:
+        if not e.text:
+            add(e.source, _from_evidence(db, e))
+
+    evidence_for = [
+        _from_cited(db, c, row.label)
+        for row in risk_rows + axspa_rows
+        if row.met
+        for c in row.cited
+    ]
+    against = [_from_cited(db, c) for c in (axspa.counter_evidence or [])]
+    against += [_from_evidence(db, e) for e in facts.evidence if e.negated]
+
+    findings = db.scalars(
+        select(ExtractedFinding)
+        .where(ExtractedFinding.patient_id == pid)
+        .order_by(ExtractedFinding.id)
+    ).all()
+    conflicting = []
+    for code in sorted({f.code for f in findings}):
+        group = [f for f in findings if f.code == code]
+        if {f.negated for f in group} == {True, False}:
+            conflicting.append(
+                ConflictingLabelRead(
+                    label=group[0].label,
+                    sources=[
+                        _item(db, f"extracted_finding:{f.id}", f.label, f.snippet, None)
+                        for f in group
+                    ],
+                )
+            )
+
+    workup = [
+        WorkupSuggestionRead(
+            text=f"Consider reviewing: {c.label}", reason="Not found in the records so far."
+        )
+        for c in risk_rows
+        if not c.met
+    ][:3]
+    if axspa.alternative:
+        workup.append(
+            WorkupSuggestionRead(
+                text=f"Consider whether the {axspa.alternative} explains the picture.",
+                reason="A look-alike pattern was found.",
+            )
+        )
+    if not workup:
+        workup.append(
+            WorkupSuggestionRead(text="Consider rheumatology review of the history and imaging.")
+        )
+
+    persona = db.get(DemoPersona, patient.persona_id)
+    return CaseSummaryResponse(
+        tier_block=CaseTierBlock(tier=tier, reason=reason),
+        patient_id=pid,
+        patient_name=persona.name if persona else patient.persona_id,
+        top_evidence=ordered[:TOP_COUNT],
+        evidence_for=evidence_for,
+        evidence_against=against,
+        conflicting_labels=conflicting,
+        criteria=criteria,
+        spartan_points=axspa.spartan_points,
+        spartan_threshold=axspa.spartan_threshold,
+        alternative=axspa.alternative,
+        suggested_workup=workup,
+        what_we_need=what_we_need(tier),
+        disclaimer=DISCLAIMER,
+    )
