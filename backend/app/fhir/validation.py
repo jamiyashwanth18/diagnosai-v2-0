@@ -24,6 +24,9 @@ REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "DiagnosticReport": ("status", "code"),
 }
 
+# Patient fields that hold real-world identifiers (MRN, phone, email, address, photo).
+REAL_IDENTIFIER_FIELDS = ("identifier", "telecom", "address", "photo")
+
 # Fields that point at the patient.
 PATIENT_REFERENCE_FIELDS = ("subject", "patient")
 
@@ -95,6 +98,13 @@ def validate_bundle(bundle: Any) -> list[dict[str, Any]]:
                         f"{resource['resourceType']}/{resource['id']}.{field}.reference "
                         f"{target!r} does not resolve to a resource in the bundle."
                     )
+    for patient in patients:
+        for field in REAL_IDENTIFIER_FIELDS:
+            if patient.get(field):
+                problems.append(
+                    f"Patient/{patient['id']} carries '{field}': real identifiers are "
+                    "not allowed, the product holds synthetic data only."
+                )
     if problems:
         raise FhirValidationError(problems)
     return resources

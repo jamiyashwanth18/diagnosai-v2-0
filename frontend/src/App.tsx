@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "reac
 
 import { api } from "@/api/client";
 import { clearSessionToken, getSessionToken } from "@/lib/api";
+import SyntheticNotice from "@/lib/synthetic-notice";
 import PersonaPicker from "@/screens/PersonaPicker";
 import Timeline from "@/screens/Timeline";
 import Patients from "@/screens/Patients";
@@ -62,16 +63,19 @@ export default function App() {
           </NavLink>
         </nav>
       </aside>
-      <main className="flex-1 overflow-auto">
-        <Routes>
-          <Route path="/persona-picker" element={<PersonaPicker />} />
-          <Route path="/timeline" element={<Timeline />} />
-          <Route path="/patients" element={<Patients />} />
-          <Route path="/case" element={<Case />} />
-          <Route path="/code-lists" element={<CodeLists />} />
-          <Route path="*" element={<Navigate to="/persona-picker" replace />} />
-        </Routes>
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <SyntheticNotice />
+        <main className="flex-1 overflow-auto">
+          <Routes>
+            <Route path="/persona-picker" element={<PersonaPicker />} />
+            <Route path="/timeline" element={<Timeline />} />
+            <Route path="/patients" element={<Patients />} />
+            <Route path="/case" element={<Case />} />
+            <Route path="/code-lists" element={<CodeLists />} />
+            <Route path="*" element={<Navigate to="/persona-picker" replace />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }

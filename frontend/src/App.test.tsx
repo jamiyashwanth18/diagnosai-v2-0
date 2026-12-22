@@ -15,4 +15,13 @@ describe("App", () => {
     // the text its nav link carries, and two matches must not fail the smoke test.
     expect(screen.getAllByText("Persona picker").length).toBeGreaterThan(0);
   });
+
+  it("[AC-057] shows the synthetic data notice", () => {
+    render(
+      <MemoryRouter initialEntries={["/timeline"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("note").textContent).toMatch(/synthetic/i);
+  });
 });
