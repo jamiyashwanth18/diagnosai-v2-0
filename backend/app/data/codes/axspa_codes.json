@@ -24,7 +24,7 @@
     "inflammatory_back_pain": {
       "system": "ICD-10",
       "review_status": "pending clinical review",
-      "codes": [],
+      "codes": ["M46.90"],
       "text_terms": ["inflammatory back pain"]
     },
     "hla_b27_loinc": {

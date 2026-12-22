@@ -10,7 +10,7 @@ from app.assessment.service import clinician_patient_list
 from app.auth import require_clinician
 from app.database import get_db
 from app.errors import CLINICIAN_ONLY, CLINICIANS_ONLY, NOT_SIGNED_IN, PATIENT_NOT_FOUND
-from app.rules.codes import PENDING_LABEL, load_codes
+from app.rules import codes
 from app.schemas import (
     CaseSummaryResponse,
     ClinicianPatientListResponse,
@@ -47,11 +47,11 @@ def get_axspa_code_lists(
     _clinician: Annotated[object, Depends(require_clinician)],
 ) -> CodeListsResponse:
     """Read-only provisional ICD-10 and LOINC code lists, each labelled pending clinical review."""
-    data = load_codes("axspa")
+    data = codes.load_codes("axspa")
     return CodeListsResponse(
         pack="axspa",
         version=str(data.get("version", "")),
-        review_status=PENDING_LABEL,
+        review_status=codes.PENDING_LABEL,
         code_lists=[
             CodeListRead(
                 key=key,
