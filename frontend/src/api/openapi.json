@@ -163,6 +163,93 @@
         }
       }
     },
+    "/patients/{patient_id}/timeline": {
+      "get": {
+        "tags": [
+          "Patient"
+        ],
+        "summary": "Get Timeline",
+        "description": "Records and claims merged in date order. Patient-safe: no tier, score or condition.",
+        "operationId": "get_timeline_patients__patient_id__timeline_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "desc",
+              "title": "Order"
+            }
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Focus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          },
+          "403": {
+            "description": "A patient can open only their own timeline."
+          },
+          "404": {
+            "description": "This patient does not exist."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/personas": {
       "get": {
         "tags": [
@@ -990,6 +1077,126 @@
         ],
         "title": "SessionResponse",
         "description": "A new session: the principal and its opaque token."
+      },
+      "TimelineItemRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "itemDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Itemdate"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "sourceTag": {
+            "type": "string",
+            "title": "Sourcetag"
+          },
+          "diagnosisCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnosiscode"
+          },
+          "claimType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimtype"
+          },
+          "focused": {
+            "type": "boolean",
+            "title": "Focused",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "itemDate",
+          "description",
+          "sourceTag"
+        ],
+        "title": "TimelineItemRead",
+        "description": "One dated record or claim on the patient's timeline. Patient-safe: no tier, score or condition."
+      },
+      "TimelineResponse": {
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "title": "Patientid"
+          },
+          "patientName": {
+            "type": "string",
+            "title": "Patientname"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic",
+            "default": true
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "title": "Order"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineItemRead"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "patientId",
+          "patientName",
+          "order"
+        ],
+        "title": "TimelineResponse",
+        "description": "The merged timeline of records and claims, in the stated order."
       },
       "ValidationError": {
         "properties": {

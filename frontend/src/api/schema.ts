@@ -78,6 +78,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{patient_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Timeline
+         * @description Records and claims merged in date order. Patient-safe: no tier, score or condition.
+         */
+        get: operations["get_timeline_patients__patient_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/personas": {
         parameters: {
             query?: never;
@@ -461,6 +481,61 @@ export interface components {
             /** Token */
             token: string;
         };
+        /**
+         * TimelineItemRead
+         * @description One dated record or claim on the patient's timeline. Patient-safe: no tier, score or condition.
+         */
+        TimelineItemRead: {
+            /** Id */
+            id: string;
+            /**
+             * Itemdate
+             * Format: date
+             */
+            itemDate: string;
+            /** Description */
+            description: string;
+            /** Provider */
+            provider?: string | null;
+            /** Sourcetag */
+            sourceTag: string;
+            /** Diagnosiscode */
+            diagnosisCode?: string | null;
+            /** Claimtype */
+            claimType?: string | null;
+            /**
+             * Focused
+             * @default false
+             */
+            focused: boolean;
+        };
+        /**
+         * TimelineResponse
+         * @description The merged timeline of records and claims, in the stated order.
+         */
+        TimelineResponse: {
+            /** Patientid */
+            patientId: string;
+            /** Patientname */
+            patientName: string;
+            /**
+             * Synthetic
+             * @default true
+             */
+            synthetic: boolean;
+            /**
+             * Order
+             * @enum {string}
+             */
+            order: "asc" | "desc";
+            /** Focus */
+            focus?: string | null;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["TimelineItemRead"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -609,6 +684,61 @@ export interface operations {
                 content?: never;
             };
             /** @description Only clinicians can read the case. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This patient does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_timeline_patients__patient_id__timeline_get: {
+        parameters: {
+            query?: {
+                order?: "asc" | "desc";
+                focus?: string | null;
+            };
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineResponse"];
+                };
+            };
+            /** @description No one is signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A patient can open only their own timeline. */
             403: {
                 headers: {
                     [name: string]: unknown;
