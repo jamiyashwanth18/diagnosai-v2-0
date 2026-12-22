@@ -1,0 +1,34 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-r8",
+    "name": [{"given": ["Paula"]}],
+    "gender": "female",
+    "birthDate": "1995-01-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c8-0",
+    "subject": {"reference": "Patient/pt-r8"},
+    "code": {"text": "Chronic low back pain"},
+    "onsetDateTime": "2021-08-11"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o8-0",
+    "status": "final",
+    "subject": {"reference": "Patient/pt-r8"},
+    "code": {"text": "HLA-B27 negative"},
+    "effectiveDateTime": "2023-06-05"
+   }
+  }
+ ]
+}

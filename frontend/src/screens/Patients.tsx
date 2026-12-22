@@ -5,74 +5,12 @@ import React from "react";
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
+import { api } from "@/api/client";
 import { useNavigate, useSwitchPersona } from "@/lib/navigate";
 
 const { Switch, Avatar, Separator } = UI;
 
 const { Search, Filter } = Icons;
-
-const PATIENTS = [
-  {
-    id: "synth-hero-01",
-    name: "Marcus",
-    age: 31,
-    tier: "High",
-    months: 84,
-    providers: 4,
-    reason:
-      "Back pain since age 22 with an inflammatory pattern, HLA-B27 positive and uveitis, seen by four providers. Consider axSpA.",
-  },
-  {
-    id: "synth-hero-04",
-    name: "Maya",
-    age: 29,
-    tier: "High",
-    months: 66,
-    providers: 3,
-    reason:
-      "Two uveitis episodes and patient-reported back stiffness. Her cash-pay chiropractic care is not in claims.",
-  },
-  {
-    id: "synth-hero-02",
-    name: "Priya",
-    age: 38,
-    tier: "Moderate",
-    months: 72,
-    providers: 5,
-    reason:
-      "Stiffness, NSAID response and family psoriasis. Negative HLA-B27 and normal CRP do not rule out axSpA. Labeled fibromyalgia and anxiety.",
-  },
-  {
-    id: "synth-hero-03",
-    name: "Hannah",
-    age: 34,
-    tier: "Moderate",
-    months: 60,
-    providers: 3,
-    reason:
-      "ASAS-style rules fire, but onset after delivery, iliac-side-only sclerosis and no erosions fit osteitis condensans ilii.",
-  },
-  {
-    id: "synth-hero-06",
-    name: "Dana",
-    age: 45,
-    tier: "Moderate",
-    months: 48,
-    providers: 7,
-    reason:
-      "Widespread pain, poor sleep and many visits. Normal labs and poor NSAID response count against axSpA.",
-  },
-  {
-    id: "synth-hero-05",
-    name: "Luis",
-    age: 42,
-    tier: "Insufficient history",
-    months: 10,
-    providers: 1,
-    reason:
-      "Only about 10 months of records are reachable. Patient intake and older records are needed before a tier means anything.",
-  },
-];
 
 const FILTERS = ["All", "High", "Moderate", "Low", "Insufficient history"];
 const ORDER = { High: 0, Moderate: 1, Low: 2, "Insufficient history": 3 };
@@ -135,6 +73,29 @@ export default function Screen() {
   const [query, setQuery] = React.useState("");
   const [filter, setFilter] = React.useState("All");
   const [sort, setSort] = React.useState("attention");
+  const [patients, setPatients] = React.useState(null);
+  const [error, setError] = React.useState(null);
+
+  React.useEffect(() => {
+    api.GET("/clinician/patients").then((res) => {
+      if (res.data) {
+        setPatients(
+          res.data.patients.map((p) => ({
+            id: p.synthHeroId,
+            name: p.name,
+            tier: p.insufficientHistory
+              ? "Insufficient history"
+              : (p.tier || "").charAt(0).toUpperCase() + (p.tier || "").slice(1).toLowerCase(),
+            months: p.monthsOfHistory,
+            reason: p.reason,
+          })),
+        );
+      } else {
+        setError(res.error?.detail?.message || res.error?.message || "Could not load patients.");
+      }
+    });
+  }, []);
+  const PATIENTS = patients || [];
 
   const counts = FILTERS.reduce((acc, f) => {
     acc[f] = f === "All" ? PATIENTS.length : PATIENTS.filter((p) => p.tier === f).length;
@@ -330,11 +291,16 @@ export default function Screen() {
                 fontVariantNumeric: "tabular-nums",
               }}
             >
-              Showing {rows.length} of {PATIENTS.length} patients. Rules last run 21 Dec 2026,
-              08:40.
+              Showing {rows.length} of {PATIENTS.length} patients.
             </p>
 
-            {rows.length === 0 ? (
+            {error ? (
+              <p role="alert" style={{ marginTop: 16 }}>
+                {error}
+              </p>
+            ) : patients === null ? (
+              <p style={{ marginTop: 16 }}>Loading patients…</p>
+            ) : rows.length === 0 ? (
               <div
                 className="dx-row text-center"
                 style={{
@@ -408,7 +374,7 @@ export default function Screen() {
                                 fontVariantNumeric: "tabular-nums",
                               }}
                             >
-                              {p.id}, age {p.age}
+                              {p.id}
                             </p>
                           </div>
                         </div>

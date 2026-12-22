@@ -14,20 +14,53 @@
      }
     ],
     "gender": "female",
-    "birthDate": "1964-01-15"
+    "birthDate": "1988-01-15"
    }
   },
   {
    "resource": {
     "resourceType": "Condition",
-    "id": "cond-4",
+    "id": "cond-4-uv1",
     "subject": {
      "reference": "Patient/pt-4"
     },
     "code": {
-     "text": "Chronic low back pain"
+     "text": "Uveitis"
     },
-    "onsetDateTime": "2014-03-01"
+    "onsetDateTime": "2022-03-12",
+    "recorder": {
+     "display": "Eastgate Eye Clinic"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-4-uv2",
+    "subject": {
+     "reference": "Patient/pt-4"
+    },
+    "code": {
+     "text": "Uveitis"
+    },
+    "onsetDateTime": "2023-01-09",
+    "recorder": {
+     "display": "Eastgate Eye Clinic"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-4-stiff",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-4"
+    },
+    "code": {
+     "text": "Patient-reported back stiff in the morning for about one hour"
+    },
+    "effectiveDateTime": "2023-02-20"
    }
   }
  ]

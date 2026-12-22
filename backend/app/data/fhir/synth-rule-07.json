@@ -1,0 +1,33 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-r7",
+    "name": [{"given": ["Nina"]}],
+    "gender": "female",
+    "birthDate": "1990-01-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c7-0",
+    "subject": {"reference": "Patient/pt-r7"},
+    "code": {"text": "Chronic low back pain"},
+    "onsetDateTime": "2021-03-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c7-1",
+    "subject": {"reference": "Patient/pt-r7"},
+    "code": {"text": "Inflammatory back pain"},
+    "onsetDateTime": "2024-01-18"
+   }
+  }
+ ]
+}

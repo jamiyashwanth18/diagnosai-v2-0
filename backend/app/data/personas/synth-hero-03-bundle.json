@@ -1,34 +1,9 @@
-{
- "resourceType": "Bundle",
- "type": "collection",
- "entry": [
-  {
-   "resource": {
-    "resourceType": "Patient",
-    "id": "pt-3",
-    "name": [
-     {
-      "given": [
-       "Hannah"
-      ]
-     }
-    ],
-    "gender": "female",
-    "birthDate": "1963-01-15"
-   }
-  },
-  {
-   "resource": {
-    "resourceType": "Condition",
-    "id": "cond-3",
-    "subject": {
-     "reference": "Patient/pt-3"
-    },
-    "code": {
-     "text": "Chronic low back pain"
-    },
-    "onsetDateTime": "2013-03-01"
-   }
-  }
- ]
-}
+{"resourceType":"Bundle","type":"collection","entry":[
+{"resource":{"resourceType":"Patient","id":"pt-3","name":[{"given":["Hannah"]}],"gender":"female","birthDate":"1990-01-15"}},
+{"resource":{"resourceType":"Condition","id":"cond-3","subject":{"reference":"Patient/pt-3"},"code":{"text":"Postpartum onset of chronic low back pain, began after delivery"},"onsetDateTime":"2022-03-01"}},
+{"resource":{"resourceType":"Condition","id":"cond-3-bp","subject":{"reference":"Patient/pt-3"},"code":{"text":"Buttock pain noted at a clinic visit"},"onsetDateTime":"2023-05-10"}},
+{"resource":{"resourceType":"Condition","id":"cond-3-ps","subject":{"reference":"Patient/pt-3"},"code":{"text":"Family history of psoriasis"},"onsetDateTime":"2022-03-02"}},
+{"resource":{"resourceType":"Observation","id":"obs-3-hla","status":"final","subject":{"reference":"Patient/pt-3"},"code":{"text":"HLA-B27 positive"},"effectiveDateTime":"2023-06-01"}},
+{"resource":{"resourceType":"Observation","id":"obs-3-crp","status":"final","subject":{"reference":"Patient/pt-3"},"code":{"text":"C-reactive protein (CRP) 2 mg/L, normal"},"effectiveDateTime":"2024-02-12"}},
+{"resource":{"resourceType":"DiagnosticReport","id":"rpt-synth-hero-03-mri-2024-02-12","status":"final","code":{"text":"MRI of the sacroiliac joints"},"effectiveDateTime":"2024-02-12","performer":[{"display":"Northfield Imaging"}],"conclusion":"Sclerosis and bone marrow edema on the iliac side of both sacroiliac joints only. No erosions. Sacral side normal."}}
+]}

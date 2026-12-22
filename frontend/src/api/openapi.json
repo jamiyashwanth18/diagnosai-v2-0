@@ -73,6 +73,96 @@
         ]
       }
     },
+    "/clinician/patients": {
+      "get": {
+        "tags": [
+          "Clinician"
+        ],
+        "summary": "List Clinician Patients",
+        "description": "The six hero patients with tier or insufficient history, reason and months of history.",
+        "operationId": "list_clinician_patients_clinician_patients_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicianPatientListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          },
+          "403": {
+            "description": "Clinicians only."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/clinician/patients/{patient_id}/case": {
+      "get": {
+        "tags": [
+          "Clinician"
+        ],
+        "summary": "Get Case",
+        "description": "One-page case summary from the latest assessment. Decision support only.",
+        "operationId": "get_case_clinician_patients__patient_id__case_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          },
+          "403": {
+            "description": "Only clinicians can read the case."
+          },
+          "404": {
+            "description": "This patient does not exist."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/personas": {
       "get": {
         "tags": [
@@ -244,6 +334,221 @@
   },
   "components": {
     "schemas": {
+      "CaseSummaryResponse": {
+        "properties": {
+          "tierBlock": {
+            "$ref": "#/components/schemas/CaseTierBlock"
+          },
+          "patientId": {
+            "type": "string",
+            "title": "Patientid"
+          },
+          "patientName": {
+            "type": "string",
+            "title": "Patientname"
+          },
+          "topEvidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItemRead"
+            },
+            "type": "array",
+            "title": "Topevidence",
+            "default": []
+          },
+          "evidenceFor": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItemRead"
+            },
+            "type": "array",
+            "title": "Evidencefor",
+            "default": []
+          },
+          "evidenceAgainst": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItemRead"
+            },
+            "type": "array",
+            "title": "Evidenceagainst",
+            "default": []
+          },
+          "noEvidenceAgainstFound": {
+            "type": "boolean",
+            "title": "Noevidenceagainstfound",
+            "default": false
+          },
+          "conflictingLabels": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictingLabelRead"
+            },
+            "type": "array",
+            "title": "Conflictinglabels",
+            "default": []
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionResultRead"
+            },
+            "type": "array",
+            "title": "Criteria",
+            "default": []
+          },
+          "spartanPoints": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spartanpoints"
+          },
+          "spartanThreshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spartanthreshold"
+          },
+          "alternative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative"
+          },
+          "suggestedWorkup": {
+            "items": {
+              "$ref": "#/components/schemas/WorkupSuggestionRead"
+            },
+            "type": "array",
+            "title": "Suggestedworkup",
+            "default": []
+          },
+          "whatWeNeed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Whatweneed",
+            "default": []
+          },
+          "summaryNotes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Summarynotes",
+            "default": []
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tierBlock",
+          "patientId",
+          "patientName",
+          "disclaimer"
+        ],
+        "title": "CaseSummaryResponse",
+        "description": "The one-page case summary built from the patient's latest assessment."
+      },
+      "CaseTierBlock": {
+        "properties": {
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier",
+          "reason"
+        ],
+        "title": "CaseTierBlock",
+        "description": "The first block of the case page: the tier (or 'Insufficient history') and its one-line reason."
+      },
+      "ClinicianPatientItem": {
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "title": "Patientid"
+          },
+          "synthHeroId": {
+            "type": "string",
+            "title": "Synthheroid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "insufficientHistory": {
+            "type": "boolean",
+            "title": "Insufficienthistory"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "monthsOfHistory": {
+            "type": "integer",
+            "title": "Monthsofhistory"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patientId",
+          "synthHeroId",
+          "name",
+          "insufficientHistory",
+          "reason",
+          "monthsOfHistory"
+        ],
+        "title": "ClinicianPatientItem",
+        "description": "One hero patient in the clinician list: tier or insufficient history, reason, history."
+      },
+      "ClinicianPatientListResponse": {
+        "properties": {
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicianPatientItem"
+            },
+            "type": "array",
+            "title": "Patients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients"
+        ],
+        "title": "ClinicianPatientListResponse"
+      },
       "ClinicianRole": {
         "properties": {
           "key": {
@@ -263,6 +568,41 @@
         "title": "ClinicianRole",
         "description": "One clinician role the demo user can take."
       },
+      "ConflictingLabelRead": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "source",
+          "explanation"
+        ],
+        "title": "ConflictingLabelRead",
+        "description": "A label in the record that may not fit, with its date, source and why it may not fit."
+      },
       "CriterionResultRead": {
         "properties": {
           "criterionKey": {
@@ -276,6 +616,16 @@
           "met": {
             "type": "boolean",
             "title": "Met"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "met",
+              "not_met",
+              "missing_data"
+            ],
+            "title": "Status",
+            "default": "missing_data"
           },
           "points": {
             "anyOf": [
@@ -363,6 +713,69 @@
           "role"
         ],
         "title": "CurrentUser"
+      },
+      "EvidenceItemRead": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "timelineItemId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timelineitemid"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "source"
+        ],
+        "title": "EvidenceItemRead",
+        "description": "One piece of evidence, dated, tagged with its source and linked to its timeline item."
       },
       "HTTPValidationError": {
         "properties": {
@@ -610,6 +1023,39 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WorkupSuggestionRead": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItemRead"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "WorkupSuggestionRead",
+        "description": "A suggested next step, worded as decision support only."
       }
     },
     "securitySchemes": {

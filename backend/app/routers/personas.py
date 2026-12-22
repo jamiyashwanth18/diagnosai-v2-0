@@ -54,6 +54,9 @@ def list_patient_risk(
 ) -> PatientRiskListResponse:
     """Clinician screens only: each patient's risk tier next to the reasons behind it."""
     items = []
+    if db.scalar(select(func.count()).select_from(DemoPersona)) != len(HEROES):
+        load_personas(db)
+        db.commit()
     rows = db.execute(
         select(DemoPersona, Patient)
         .join(Patient, Patient.persona_id == DemoPersona.persona_id)

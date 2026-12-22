@@ -38,6 +38,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinician/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Clinician Patients
+         * @description The six hero patients with tier or insufficient history, reason and months of history.
+         */
+        get: operations["list_clinician_patients_clinician_patients_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clinician/patients/{patient_id}/case": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Case
+         * @description One-page case summary from the latest assessment. Decision support only.
+         */
+        get: operations["get_case_clinician_patients__patient_id__case_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/personas": {
         parameters: {
             query?: never;
@@ -147,6 +187,105 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * CaseSummaryResponse
+         * @description The one-page case summary built from the patient's latest assessment.
+         */
+        CaseSummaryResponse: {
+            tierBlock: components["schemas"]["CaseTierBlock"];
+            /** Patientid */
+            patientId: string;
+            /** Patientname */
+            patientName: string;
+            /**
+             * Topevidence
+             * @default []
+             */
+            topEvidence: components["schemas"]["EvidenceItemRead"][];
+            /**
+             * Evidencefor
+             * @default []
+             */
+            evidenceFor: components["schemas"]["EvidenceItemRead"][];
+            /**
+             * Evidenceagainst
+             * @default []
+             */
+            evidenceAgainst: components["schemas"]["EvidenceItemRead"][];
+            /**
+             * Noevidenceagainstfound
+             * @default false
+             */
+            noEvidenceAgainstFound: boolean;
+            /**
+             * Conflictinglabels
+             * @default []
+             */
+            conflictingLabels: components["schemas"]["ConflictingLabelRead"][];
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["CriterionResultRead"][];
+            /** Spartanpoints */
+            spartanPoints?: number | null;
+            /** Spartanthreshold */
+            spartanThreshold?: number | null;
+            /** Alternative */
+            alternative?: string | null;
+            /**
+             * Suggestedworkup
+             * @default []
+             */
+            suggestedWorkup: components["schemas"]["WorkupSuggestionRead"][];
+            /**
+             * Whatweneed
+             * @default []
+             */
+            whatWeNeed: string[];
+            /**
+             * Summarynotes
+             * @default []
+             */
+            summaryNotes: string[];
+            /** Disclaimer */
+            disclaimer: string;
+        };
+        /**
+         * CaseTierBlock
+         * @description The first block of the case page: the tier (or 'Insufficient history') and its one-line reason.
+         */
+        CaseTierBlock: {
+            /** Tier */
+            tier: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * ClinicianPatientItem
+         * @description One hero patient in the clinician list: tier or insufficient history, reason, history.
+         */
+        ClinicianPatientItem: {
+            /** Patientid */
+            patientId: string;
+            /** Synthheroid */
+            synthHeroId: string;
+            /** Name */
+            name: string;
+            /** Tier */
+            tier?: string | null;
+            /** Insufficienthistory */
+            insufficientHistory: boolean;
+            /** Reason */
+            reason: string;
+            /** Monthsofhistory */
+            monthsOfHistory: number;
+        };
+        /** ClinicianPatientListResponse */
+        ClinicianPatientListResponse: {
+            /** Patients */
+            patients: components["schemas"]["ClinicianPatientItem"][];
+        };
+        /**
          * ClinicianRole
          * @description One clinician role the demo user can take.
          */
@@ -156,6 +295,20 @@ export interface components {
             /** Label */
             label: string;
         };
+        /**
+         * ConflictingLabelRead
+         * @description A label in the record that may not fit, with its date, source and why it may not fit.
+         */
+        ConflictingLabelRead: {
+            /** Label */
+            label: string;
+            /** Date */
+            date?: string | null;
+            /** Source */
+            source: string;
+            /** Explanation */
+            explanation: string;
+        };
         /** CriterionResultRead */
         CriterionResultRead: {
             /** Criterionkey */
@@ -164,6 +317,12 @@ export interface components {
             label: string;
             /** Met */
             met: boolean;
+            /**
+             * Status
+             * @default missing_data
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "missing_data";
             /** Points */
             points?: number | null;
             /** Cited */
@@ -194,6 +353,24 @@ export interface components {
             email: string;
             /** Role */
             role: string;
+        };
+        /**
+         * EvidenceItemRead
+         * @description One piece of evidence, dated, tagged with its source and linked to its timeline item.
+         */
+        EvidenceItemRead: {
+            /** Label */
+            label: string;
+            /** Detail */
+            detail?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Source */
+            source: string;
+            /** Timelineitemid */
+            timelineItemId?: string | null;
+            /** Rank */
+            rank?: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -293,6 +470,21 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * WorkupSuggestionRead
+         * @description A suggested next step, worded as decision support only.
+         */
+        WorkupSuggestionRead: {
+            /** Text */
+            text: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["EvidenceItemRead"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -351,6 +543,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentUser"];
+                };
+            };
+        };
+    };
+    list_clinician_patients_clinician_patients_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicianPatientListResponse"];
+                };
+            };
+            /** @description No one is signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Clinicians only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_case_clinician_patients__patient_id__case_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummaryResponse"];
+                };
+            };
+            /** @description No one is signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only clinicians can read the case. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This patient does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

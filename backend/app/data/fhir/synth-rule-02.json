@@ -1,0 +1,61 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-r2",
+    "name": [
+     {
+      "given": [
+       "Tara"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1994-01-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c2-0",
+    "subject": {
+     "reference": "Patient/pt-r2"
+    },
+    "code": {
+     "text": "Back pain"
+    },
+    "onsetDateTime": "2024-05-20"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c2-1",
+    "subject": {
+     "reference": "Patient/pt-r2"
+    },
+    "code": {
+     "text": "Back pain review"
+    },
+    "onsetDateTime": "2024-06-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o2-0",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-r2"
+    },
+    "code": {
+     "text": "HLA-B27 positive"
+    },
+    "effectiveDateTime": "2024-05-28"
+   }
+  }
+ ]
+}

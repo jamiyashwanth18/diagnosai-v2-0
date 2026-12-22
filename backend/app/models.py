@@ -119,6 +119,18 @@ class CriterionResult(Base):
     cited: Mapped[list] = mapped_column(JSON, nullable=False)
 
 
+class WorkupSuggestion(Base):
+    __tablename__ = "workup_suggestion"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, nullable=False)
+    assessment_id: Mapped[str] = mapped_column(
+        ForeignKey("assessment.id"), nullable=False, index=True
+    )
+    text: Mapped[str] = mapped_column(String(255), nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    evidence: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+
+
 class LoadRun(Base):
     __tablename__ = "load_run"
 

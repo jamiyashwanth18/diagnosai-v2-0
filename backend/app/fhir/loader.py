@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.extraction.service import process_report
 from app.fhir.validation import FhirValidationError, validate_bundle
 from app.models import FhirBundle, FhirResource, LoadRun, Patient, TimelineItem
 
@@ -118,10 +119,15 @@ def _store(
         )
         session.add(stored)
         session.flush()
+        if rtype == "DiagnosticReport":
+            process_report(session, stored.id)
         if eligible and stored.effective_date:
+            fhir_id = stored.fhir_id
+            # A report id "rpt-<rest>" gets the readable timeline id "tl-<rest>".
+            timeline_id = f"tl-{fhir_id[4:]}" if fhir_id.startswith("rpt-") else str(uuid.uuid4())
             session.add(
                 TimelineItem(
-                    id=str(uuid.uuid4()),
+                    id=timeline_id[:36],
                     patient_id=patient.id,
                     source_tag=RECORD_TAG,
                     fhir_resource_id=stored.id,
