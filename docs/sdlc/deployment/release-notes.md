@@ -3,6 +3,19 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## 5224714a87c7 — 2026-12-22
+
+**Commit:** `5224714`
+
+**Delivered:**
+- US-015: Read the case on one page
+- US-016: Top 5 evidence items linked to source
+- US-017: Evidence for and against
+- US-018: Conflicting labels shown
+- US-019: ASAS/SPARTAN criteria met or missing
+- US-020: Suggested workup with reasoning
+- US-021: Simple patient list for clinicians
+
 ## dbefa16f88db — 2026-12-22
 
 **Commit:** `dbefa16`
