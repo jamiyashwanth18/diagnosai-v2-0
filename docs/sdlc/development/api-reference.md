@@ -7,7 +7,9 @@
 |---|---|---|---|---|
 | POST | /auth/login | login | `backend/app/auth.py:172` | — |
 | GET | /auth/me | me | `backend/app/auth.py:180` | — |
-| GET | /health | health | `backend/app/main.py:90` | Liveness probe, and the only route here that is not a stub. |
+| GET | /clinician/patients | list_clinician_patients | `backend/app/routers/clinician.py:18` | — |
+| GET | /clinician/patients/{patient_id}/case | get_case | `backend/app/routers/clinician.py:33` | — |
+| GET | /health | health | `backend/app/main.py:92` | Liveness probe, and the only route here that is not a stub. |
 | GET | /patients/risk | list_patient_risk | `backend/app/routers/personas.py:50` | — |
 | GET | /personas | list_personas | `backend/app/routers/personas.py:29` | Six hero patients with availability, and the two clinician roles. |
 | POST | /sessions | create_session | `backend/app/routers/sessions.py:32` | Start a session from a persona. 400: unknown or unavailable persona. |
@@ -19,8 +21,6 @@
 **Designed but missing:**
 
 - GET /clinician/condition-packs/axspa/code-lists
-- GET /clinician/patients
-- GET /clinician/patients/{patient_id}/case
 - GET /patients/{patient_id}/timeline
 
 **Code only:**
@@ -31,5 +31,5 @@
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `dbefa16`
+Generated from commit `5224714`
 <!-- sdlc:auto:end source -->
