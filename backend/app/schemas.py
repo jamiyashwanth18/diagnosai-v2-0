@@ -83,6 +83,19 @@ class AssessmentRead(ApiModel):
     criteria: list[CriterionResultRead]
 
 
+class PatientRiskItem(ApiModel):
+    """A patient's risk tier with the reasons behind it. Clinician screens only."""
+
+    synth_hero_id: str
+    name: str
+    tier: str
+    reasons: list[CriterionResultRead]
+
+
+class PatientRiskListResponse(ApiModel):
+    patients: list[PatientRiskItem]
+
+
 class UserCreate(ApiModel):
     email: str
     role: str

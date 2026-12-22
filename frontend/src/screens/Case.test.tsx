@@ -19,6 +19,13 @@ describe("Case summary", () => {
     expect(screen.getByText("ASAS-style referral")).toBeTruthy();
   });
 
+  it("[AC-031] shows the tier next to its reasons on the clinician screen only", async () => {
+    renderIt();
+    expect(await screen.findByText("High")).toBeTruthy();
+    expect(screen.getAllByText(/Back pain since age 22/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/visible on clinician screens only/)).toBeTruthy();
+  });
+
   it("[AC-027] shows the SPARTAN points total and the threshold of 3", async () => {
     renderIt();
     expect(await screen.findByText(/SPARTAN-style points: 7 of 8/)).toBeTruthy();

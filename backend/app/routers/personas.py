@@ -6,10 +6,19 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.assessment.service import PACK, assess_risk_tier
+from app.auth import require_clinician
 from app.database import get_db
-from app.models import DemoPersona
+from app.models import Assessment, CriterionResult, DemoPersona, Patient
 from app.personas.loader import CLINICIANS, HEROES, load_personas
-from app.schemas import ClinicianRole, PersonaItem, PersonaListResponse
+from app.schemas import (
+    ClinicianRole,
+    CriterionResultRead,
+    PatientRiskItem,
+    PatientRiskListResponse,
+    PersonaItem,
+    PersonaListResponse,
+)
 
 router = APIRouter(tags=["Personas"])
 
@@ -35,3 +44,44 @@ def list_personas(db: Annotated[Session, Depends(get_db)]) -> PersonaListRespons
         ],
         roles=list(ROLES),
     )
+
+
+@router.get("/patients/risk")
+def list_patient_risk(
+    db: Annotated[Session, Depends(get_db)],
+    _clinician: Annotated[object, Depends(require_clinician)],
+) -> PatientRiskListResponse:
+    """Clinician screens only: each patient's risk tier next to the reasons behind it."""
+    items = []
+    rows = db.execute(
+        select(DemoPersona, Patient)
+        .join(Patient, Patient.persona_id == DemoPersona.persona_id)
+        .order_by(DemoPersona.persona_id)
+    ).all()
+    for persona, patient in rows:
+        assessment = db.scalars(
+            select(Assessment).where(Assessment.patient_id == patient.id, Assessment.pack == PACK)
+        ).first() or assess_risk_tier(db, patient.id)
+        reasons = db.scalars(
+            select(CriterionResult)
+            .where(CriterionResult.assessment_id == assessment.id)
+            .order_by(CriterionResult.id)
+        ).all()
+        items.append(
+            PatientRiskItem(
+                synth_hero_id=persona.persona_id,
+                name=persona.name,
+                tier=assessment.tier,
+                reasons=[
+                    CriterionResultRead(
+                        criterion_key=r.criterion_key,
+                        label=r.label,
+                        met=r.met,
+                        points=r.points,
+                        cited=r.cited,
+                    )
+                    for r in reasons
+                ],
+            )
+        )
+    return PatientRiskListResponse(patients=items)
