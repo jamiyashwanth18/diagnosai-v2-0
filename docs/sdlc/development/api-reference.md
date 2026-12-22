@@ -7,9 +7,10 @@
 |---|---|---|---|---|
 | POST | /auth/login | login | `backend/app/auth.py:172` | — |
 | GET | /auth/me | me | `backend/app/auth.py:180` | — |
-| GET | /clinician/patients | list_clinician_patients | `backend/app/routers/clinician.py:18` | — |
-| GET | /clinician/patients/{patient_id}/case | get_case | `backend/app/routers/clinician.py:33` | — |
-| GET | /health | health | `backend/app/main.py:93` | Liveness probe, and the only route here that is not a stub. |
+| GET | /clinician/condition-packs/axspa/code-lists | get_axspa_code_lists | `backend/app/routers/clinician.py:39` | — |
+| GET | /clinician/patients | list_clinician_patients | `backend/app/routers/clinician.py:24` | — |
+| GET | /clinician/patients/{patient_id}/case | get_case | `backend/app/routers/clinician.py:68` | — |
+| GET | /health | health | `backend/app/main.py:95` | Liveness probe, and the only route here that is not a stub. |
 | GET | /patients/risk | list_patient_risk | `backend/app/routers/personas.py:50` | — |
 | GET | /patients/{patient_id}/timeline | get_timeline | `backend/app/routers/patients.py:19` | — |
 | GET | /personas | list_personas | `backend/app/routers/personas.py:29` | Six hero patients with availability, and the two clinician roles. |
@@ -19,10 +20,6 @@
 <!-- sdlc:auto:end endpoints -->
 
 <!-- sdlc:auto:start drift -->
-**Designed but missing:**
-
-- GET /clinician/condition-packs/axspa/code-lists
-
 **Code only:**
 
 - GET /auth/me
@@ -31,5 +28,5 @@
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `a36cf54`
+Generated from commit `77b8880`
 <!-- sdlc:auto:end source -->
