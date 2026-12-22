@@ -65,6 +65,24 @@ class SessionResponse(CurrentPrincipal):
     token: str
 
 
+class CriterionResultRead(ApiModel):
+    criterion_key: str
+    label: str
+    met: bool
+    points: int | None = None
+    cited: list[dict]
+
+
+class AssessmentRead(ApiModel):
+    id: str
+    patient_id: str
+    pack: str
+    tier: str
+    spartan_points: int | None = None
+    spartan_threshold: int | None = None
+    criteria: list[CriterionResultRead]
+
+
 class UserCreate(ApiModel):
     email: str
     role: str

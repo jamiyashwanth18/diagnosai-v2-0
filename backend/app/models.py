@@ -92,6 +92,31 @@ class ExtractedFinding(Base):
     method: Mapped[str] = mapped_column(String(16), nullable=False)
 
 
+class Assessment(Base):
+    __tablename__ = "assessment"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, nullable=False)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("patient.id"), nullable=False, index=True)
+    pack: Mapped[str] = mapped_column(String(32), nullable=False)
+    tier: Mapped[str] = mapped_column(String(16), nullable=False)
+    spartan_points: Mapped[int | None] = mapped_column(nullable=True)
+    spartan_threshold: Mapped[int | None] = mapped_column(nullable=True)
+
+
+class CriterionResult(Base):
+    __tablename__ = "criterion_result"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, nullable=False)
+    assessment_id: Mapped[str] = mapped_column(
+        ForeignKey("assessment.id"), nullable=False, index=True
+    )
+    criterion_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[str] = mapped_column(String(255), nullable=False)
+    met: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    points: Mapped[int | None] = mapped_column(nullable=True)
+    cited: Mapped[list] = mapped_column(JSON, nullable=False)
+
+
 class LoadRun(Base):
     __tablename__ = "load_run"
 

@@ -888,7 +888,30 @@ export default function Screen() {
                   <dt style={{ color: MUTED }}>Data</dt>
                   <dd>Synthetic only</dd>
                   <dt style={{ color: MUTED }}>ASAS-style referral</dt>
-                  <dd>{asas}</dd>
+                  <dd>
+                    {asas}
+                    {asas === "Met"
+                      ? CRIT.slice(0, 2).map((c, i) => {
+                          const ev =
+                            i === 0
+                              ? p.ev.find((e) => e.c.includes("A1"))
+                              : p.ev.find(
+                                  (e) =>
+                                    e.d === "for" &&
+                                    e.c.some((k) => ["S1", "S6", "S8"].includes(k)),
+                                );
+                          return ev ? (
+                            <span
+                              key={c.code}
+                              className="block text-[13px]"
+                              style={{ color: MUTED }}
+                            >
+                              {"Cites: " + ev.t + " (" + ev.src + ")"}
+                            </span>
+                          ) : null;
+                        })
+                      : null}
+                  </dd>
                 </dl>
                 <p
                   className="mb-3 mt-6 text-[15px] font-semibold"

@@ -1,0 +1,44 @@
+{
+  "condition": "axspa",
+  "review_status": "pending clinical review",
+  "code_lists": {
+    "back_pain_icd10": {
+      "system": "ICD-10",
+      "review_status": "pending clinical review",
+      "codes": ["M54.5", "M54.4", "M54.9", "M54.50", "M54.89"],
+      "text_terms": ["back pain"]
+    },
+    "inflammatory_back_pain": {
+      "system": "ICD-10",
+      "review_status": "pending clinical review",
+      "codes": [],
+      "text_terms": ["inflammatory back pain"]
+    },
+    "hla_b27_loinc": {
+      "system": "LOINC",
+      "review_status": "pending clinical review",
+      "codes": ["46295-6", "50956-7"],
+      "text_terms": ["hla-b27"]
+    },
+    "sacroiliitis_icd10": {
+      "system": "ICD-10",
+      "review_status": "pending clinical review",
+      "codes": ["M46.1", "M45.9"],
+      "text_terms": ["sacroiliitis"]
+    }
+  },
+  "asas": {
+    "min_pain_days": 90,
+    "onset_age_below": 45
+  },
+  "spartan": {
+    "max_age": 45,
+    "threshold": 3,
+    "points": {
+      "chronic_back_pain": 1,
+      "inflammatory_back_pain": 1,
+      "hla_b27": 1,
+      "sacroiliitis": 1
+    }
+  }
+}
