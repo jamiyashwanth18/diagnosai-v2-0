@@ -1106,6 +1106,10 @@
           },
           "sourceTag": {
             "type": "string",
+            "enum": [
+              "Record",
+              "Insurance claim"
+            ],
             "title": "Sourcetag"
           },
           "diagnosisCode": {

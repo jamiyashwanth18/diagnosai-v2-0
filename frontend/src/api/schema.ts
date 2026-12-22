@@ -497,8 +497,11 @@ export interface components {
             description: string;
             /** Provider */
             provider?: string | null;
-            /** Sourcetag */
-            sourceTag: string;
+            /**
+             * Sourcetag
+             * @enum {string}
+             */
+            sourceTag: "Record" | "Insurance claim";
             /** Diagnosiscode */
             diagnosisCode?: string | null;
             /** Claimtype */

@@ -87,6 +87,23 @@ describe("Timeline", () => {
     expect(second.container.innerHTML).toBe(html);
   });
 
+  it("[AC-019] [AC-020] [AC-021] tags each item with exactly one source tag", async () => {
+    const data = body("desc");
+    data.items = [
+      { ...item("a", "2024-05-21", "Orthopedic visit", null), sourceTag: "Record" },
+      { ...item("b", "2023-03-14", "Knee X-ray claim", null), sourceTag: "Insurance claim" },
+    ];
+    vi.mocked(api.GET).mockResolvedValue(apiOk(data) as never);
+    renderIt();
+    await screen.findByText("Orthopedic visit");
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain("Record");
+    expect(rows[0].textContent).not.toContain("Insurance claim");
+    expect(rows[1].textContent).toContain("Insurance claim");
+    expect(screen.getAllByText(/^(Record|Insurance claim)$/)).toHaveLength(2);
+  });
+
   it("[AC-016] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "A patient can open only their own timeline." }) as never,

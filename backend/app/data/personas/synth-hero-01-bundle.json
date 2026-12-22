@@ -109,9 +109,26 @@
     "subject": {
      "reference": "Patient/pt-1"
     },
+    "serviceProvider": {
+     "display": "Riverside Clinic"
+    },
     "period": {
      "start": "2023-03-14"
     }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "p1",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "code": {
+     "text": "MRI of the sacroiliac joints"
+    },
+    "performedDateTime": "2023-05-02"
    }
   }
  ]

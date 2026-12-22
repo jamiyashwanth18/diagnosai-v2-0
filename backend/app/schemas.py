@@ -125,7 +125,7 @@ class TimelineItemRead(ApiModel):
     item_date: date
     description: str
     provider: str | None = None
-    source_tag: str
+    source_tag: Literal["Record", "Insurance claim"]
     diagnosis_code: str | None = None
     claim_type: str | None = None
     focused: bool = False
