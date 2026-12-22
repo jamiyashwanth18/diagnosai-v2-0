@@ -94,6 +94,20 @@ describe("Case summary", () => {
     expect(link.getAttribute("href")).toContain("item=t9");
   });
 
+  it("[AC-045] shows evidence for and against", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    expect(await screen.findByRole("heading", { name: "Evidence for" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Evidence against" })).toBeTruthy();
+    expect(screen.getByText(/CRP normal/)).toBeTruthy();
+  });
+
+  it("[AC-046] says none was found when there is no evidence against", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk({ ...body("High"), evidenceAgainst: [] }));
+    renderIt();
+    expect(await screen.findByText("None was found.")).toBeTruthy();
+  });
+
   it("[AC-040] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "Only clinicians can read the case." }, 403),

@@ -117,12 +117,18 @@ export default function Screen() {
           <Section title="Top evidence">
             <TopEvidenceList items={data.topEvidence.slice(0, 5)} patientId={patientId} />
           </Section>
-          <Section title="Evidence for">
-            <EvidenceList items={data.evidenceFor} />
-          </Section>
-          <Section title="Evidence against">
-            <EvidenceList items={data.evidenceAgainst} />
-          </Section>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Section title="Evidence for">
+              <EvidenceList items={data.evidenceFor} />
+            </Section>
+            <Section title="Evidence against">
+              {data.evidenceAgainst.length === 0 ? (
+                <p>None was found.</p>
+              ) : (
+                <EvidenceList items={data.evidenceAgainst} />
+              )}
+            </Section>
+          </div>
           <Section title="Conflicting labels">
             {data.conflictingLabels.length === 0 ? (
               <p>None recorded.</p>

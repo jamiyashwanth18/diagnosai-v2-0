@@ -212,6 +212,11 @@ export interface components {
              */
             evidenceAgainst: components["schemas"]["EvidenceItemRead"][];
             /**
+             * Noevidenceagainstfound
+             * @default false
+             */
+            noEvidenceAgainstFound: boolean;
+            /**
              * Conflictinglabels
              * @default []
              */

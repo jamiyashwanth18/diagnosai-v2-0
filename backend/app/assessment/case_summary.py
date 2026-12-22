@@ -9,6 +9,7 @@ from app.assessment.needs import INSUFFICIENT, what_we_need
 from app.assessment.service import PACK, assess_risk_tier
 from app.engine.assessment import assess_with_counter_evidence
 from app.evidence.rules import top_evidence
+from app.evidence.service import split_case_evidence
 from app.evidence.sources import source_label
 from app.models import (
     Assessment,
@@ -205,6 +206,8 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     against = [_from_cited(db, c) for c in (axspa.counter_evidence or [])]
     against += [_from_evidence(db, e) for e in facts.evidence if e.negated]
 
+    evidence_for, against, none_against = split_case_evidence(evidence_for, against)
+
     findings = db.scalars(
         select(ExtractedFinding)
         .where(ExtractedFinding.patient_id == pid)
@@ -251,6 +254,7 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
         top_evidence=top,
         evidence_for=evidence_for,
         evidence_against=against,
+        no_evidence_against_found=none_against,
         conflicting_labels=conflicting,
         criteria=criteria,
         spartan_points=axspa.spartan_points,

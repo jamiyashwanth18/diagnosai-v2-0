@@ -168,6 +168,7 @@ class CaseSummaryResponse(ApiModel):
     top_evidence: list[EvidenceItemRead] = []
     evidence_for: list[EvidenceItemRead] = []
     evidence_against: list[EvidenceItemRead] = []
+    no_evidence_against_found: bool = False
     conflicting_labels: list[ConflictingLabelRead] = []
     criteria: list[CriterionResultRead] = []
     spartan_points: int | None = None

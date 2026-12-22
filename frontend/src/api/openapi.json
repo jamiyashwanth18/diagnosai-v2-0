@@ -371,6 +371,11 @@
             "title": "Evidenceagainst",
             "default": []
           },
+          "noEvidenceAgainstFound": {
+            "type": "boolean",
+            "title": "Noevidenceagainstfound",
+            "default": false
+          },
           "conflictingLabels": {
             "items": {
               "$ref": "#/components/schemas/ConflictingLabelRead"
