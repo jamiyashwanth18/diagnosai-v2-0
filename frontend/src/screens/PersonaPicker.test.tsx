@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,7 +7,7 @@ import { apiError, apiOk } from "@/api/test-responses";
 
 import PersonaPicker from "./PersonaPicker";
 
-vi.mock("@/api/client", () => ({ api: { GET: vi.fn() } }));
+vi.mock("@/api/client", () => ({ api: { GET: vi.fn(), POST: vi.fn() } }));
 
 const names = ["Marcus", "Priya", "Hannah", "Maya", "Luis", "Dana"];
 const patients = names.map((name, i) => ({
@@ -50,6 +50,26 @@ describe("PersonaPicker", () => {
     const btn = await screen.findByRole("button", { name: /Marcus/ });
     btn.click();
     expect(await screen.findByText("Open Marcus's health story")).toBeTruthy();
+  });
+
+  it("[AC-001] creates a session without a password when a persona is chosen", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk({ patients, roles: [] }));
+    vi.mocked(api.POST).mockResolvedValue(
+      apiOk({
+        token: "t",
+        role: "patient",
+        persona: "synth-hero-01",
+        patient: null,
+        expiresAt: "",
+      }),
+    );
+    renderIt();
+    (await screen.findByRole("button", { name: /Marcus/ })).click();
+    (await screen.findByText("Open Marcus's health story")).click();
+    await waitFor(() =>
+      expect(api.POST).toHaveBeenCalledWith("/sessions", { body: { persona: "synth-hero-01" } }),
+    );
+    expect(screen.queryByLabelText(/password/i)).toBeNull();
   });
 
   it("[AC-005] shows an error when the list fails", async () => {

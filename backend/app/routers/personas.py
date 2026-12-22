@@ -8,15 +8,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import DemoPersona
-from app.personas.loader import HEROES, load_personas
+from app.personas.loader import CLINICIANS, HEROES, load_personas
 from app.schemas import ClinicianRole, PersonaItem, PersonaListResponse
 
 router = APIRouter(tags=["Personas"])
 
-ROLES = (
-    ClinicianRole(key="pcp", label="Primary care physician"),
-    ClinicianRole(key="rheumatologist", label="Rheumatologist"),
-)
+ROLES = tuple(ClinicianRole(key=key, label=label) for key, label in CLINICIANS)
 
 
 @router.get("/personas")

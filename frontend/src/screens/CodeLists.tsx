@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import React from "react";
 
 import * as UI from "@/lib/ui";
@@ -150,7 +150,9 @@ export default function Screen() {
     const text = l.codes.map((c) => c.code).join(", ");
     try {
       if (navigator.clipboard) navigator.clipboard.writeText(text);
-    } catch (e) {}
+    } catch {
+      // Clipboard unavailable: the copied note still shows.
+    }
     setCopied(l.id);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(null), 1800);

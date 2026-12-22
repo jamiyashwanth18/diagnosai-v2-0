@@ -95,6 +95,102 @@
         }
       }
     },
+    "/sessions": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Create Session",
+        "description": "Start a session from a persona. 400: unknown or unavailable persona.",
+        "operationId": "create_session_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "This persona is not one of the demo personas."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Current Session",
+        "description": "The current principal.",
+        "operationId": "current_session_sessions_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentPrincipal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "End Session",
+        "description": "Switch persona: revoke the token.",
+        "operationId": "end_session_sessions_current_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No one is signed in."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -139,6 +235,42 @@
         ],
         "title": "ClinicianRole",
         "description": "One clinician role the demo user can take."
+      },
+      "CurrentPrincipal": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "persona": {
+            "type": "string",
+            "title": "Persona"
+          },
+          "patient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expiresat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "persona",
+          "expiresAt"
+        ],
+        "title": "CurrentPrincipal",
+        "description": "Who is acting: a patient persona or a clinician."
       },
       "CurrentUser": {
         "properties": {
@@ -265,6 +397,61 @@
           "roles"
         ],
         "title": "PersonaListResponse"
+      },
+      "SessionCreate": {
+        "properties": {
+          "persona": {
+            "type": "string",
+            "title": "Persona"
+          }
+        },
+        "type": "object",
+        "required": [
+          "persona"
+        ],
+        "title": "SessionCreate",
+        "description": "Start a session from a persona alone: no password."
+      },
+      "SessionResponse": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "persona": {
+            "type": "string",
+            "title": "Persona"
+          },
+          "patient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expiresat"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "persona",
+          "expiresAt",
+          "token"
+        ],
+        "title": "SessionResponse",
+        "description": "A new session: the principal and its opaque token."
       },
       "ValidationError": {
         "properties": {

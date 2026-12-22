@@ -27,6 +27,10 @@ HEROES = (
     ("synth-hero-05", "Luis"),
     ("synth-hero-06", "Dana"),
 )
+CLINICIANS = (
+    ("clinician-patel", "Dr. Patel, PCP"),
+    ("clinician-chen", "Dr. Chen, rheumatologist"),
+)
 DEFAULT_DIR = Path(__file__).resolve().parent.parent / "data" / "personas"
 
 

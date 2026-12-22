@@ -58,6 +58,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Session
+         * @description Start a session from a persona. 400: unknown or unavailable persona.
+         */
+        post: operations["create_session_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Session
+         * @description The current principal.
+         */
+        get: operations["current_session_sessions_current_get"];
+        put?: never;
+        post?: never;
+        /**
+         * End Session
+         * @description Switch persona: revoke the token.
+         */
+        delete: operations["end_session_sessions_current_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -91,6 +135,23 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+        };
+        /**
+         * CurrentPrincipal
+         * @description Who is acting: a patient persona or a clinician.
+         */
+        CurrentPrincipal: {
+            /** Role */
+            role: string;
+            /** Persona */
+            persona: string;
+            /** Patient */
+            patient?: string | null;
+            /**
+             * Expiresat
+             * Format: date-time
+             */
+            expiresAt: string;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -138,6 +199,33 @@ export interface components {
             patients: components["schemas"]["PersonaItem"][];
             /** Roles */
             roles: components["schemas"]["ClinicianRole"][];
+        };
+        /**
+         * SessionCreate
+         * @description Start a session from a persona alone: no password.
+         */
+        SessionCreate: {
+            /** Persona */
+            persona: string;
+        };
+        /**
+         * SessionResponse
+         * @description A new session: the principal and its opaque token.
+         */
+        SessionResponse: {
+            /** Role */
+            role: string;
+            /** Persona */
+            persona: string;
+            /** Patient */
+            patient?: string | null;
+            /**
+             * Expiresat
+             * Format: date-time
+             */
+            expiresAt: string;
+            /** Token */
+            token: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -227,6 +315,98 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PersonaListResponse"];
                 };
+            };
+        };
+    };
+    create_session_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            /** @description This persona is not one of the demo personas. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_session_sessions_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentPrincipal"];
+                };
+            };
+            /** @description No one is signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    end_session_sessions_current_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No one is signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

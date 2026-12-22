@@ -5,7 +5,7 @@ import React from "react";
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
-import { useNavigate } from "@/lib/navigate";
+import { useNavigate, useSwitchPersona } from "@/lib/navigate";
 
 const { Switch, Avatar, Separator } = UI;
 
@@ -131,6 +131,7 @@ function TierChip({ tier }) {
 
 export default function Screen() {
   const navigate = useNavigate();
+  const switchPersona = useSwitchPersona();
   const [query, setQuery] = React.useState("");
   const [filter, setFilter] = React.useState("All");
   const [sort, setSort] = React.useState("attention");
@@ -211,7 +212,7 @@ export default function Screen() {
             <button
               type="button"
               className="dx-btn dx-focus rounded-full"
-              onClick={() => navigate("persona-picker")}
+              onClick={switchPersona}
               style={{
                 border: hairline,
                 padding: "8px 16px",

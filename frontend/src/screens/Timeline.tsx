@@ -5,7 +5,7 @@ import React from "react";
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
-import { useNavigate } from "@/lib/navigate";
+import { useNavigate, useSwitchPersona } from "@/lib/navigate";
 
 const { Button, Input, Label, Switch, Tabs, Empty } = UI;
 
@@ -240,6 +240,7 @@ function SourceTag({ source }) {
 
 export default function Screen() {
   const navigate = useNavigate();
+  const switchPersona = useSwitchPersona();
   const [viewerId, setViewerId] = React.useState("marcus");
   const [subject, setSubject] = React.useState("marcus");
   const [highlight, setHighlight] = React.useState(null);
@@ -393,7 +394,7 @@ export default function Screen() {
               variant="secondary"
               className="ht-btn ht-focus rounded-full"
               style={{ minHeight: 44 }}
-              onClick={() => navigate("persona-picker")}
+              onClick={switchPersona}
             >
               Switch persona
             </Button>
@@ -455,7 +456,7 @@ export default function Screen() {
                       <Button
                         className="ht-btn ht-focus rounded-full"
                         style={{ minHeight: 44 }}
-                        onClick={() => navigate("persona-picker")}
+                        onClick={switchPersona}
                       >
                         Switch persona
                       </Button>

@@ -5,6 +5,8 @@ generated route returns until it has been implemented. Every model is an ApiMode
 so its JSON uses camelCase names (app/api_model.py).
 """
 
+from datetime import datetime
+
 from app.api_model import ApiModel
 
 
@@ -40,6 +42,27 @@ class ClinicianRole(ApiModel):
 class PersonaListResponse(ApiModel):
     patients: list[PersonaItem]
     roles: list[ClinicianRole]
+
+
+class SessionCreate(ApiModel):
+    """Start a session from a persona alone: no password."""
+
+    persona: str
+
+
+class CurrentPrincipal(ApiModel):
+    """Who is acting: a patient persona or a clinician."""
+
+    role: str
+    persona: str
+    patient: str | None = None
+    expires_at: datetime
+
+
+class SessionResponse(CurrentPrincipal):
+    """A new session: the principal and its opaque token."""
+
+    token: str
 
 
 class UserCreate(ApiModel):

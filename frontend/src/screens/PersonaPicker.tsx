@@ -7,6 +7,7 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
 const { Switch, Avatar } = UI;
 
@@ -158,6 +159,17 @@ export default function Screen() {
   const [data, setData] = React.useState({ patients: [], roles: [] });
   const [loadError, setLoadError] = React.useState("");
   const [reloadKey, setReloadKey] = React.useState(0);
+  const [startError, setStartError] = React.useState("");
+
+  const start = async (persona, route) => {
+    const res = await api.POST("/sessions", { body: { persona } });
+    if (res.data) {
+      setSessionToken(res.data.token);
+      navigate(route);
+    } else {
+      setStartError("This persona could not be started.");
+    }
+  };
 
   React.useEffect(() => {
     let live = true;
@@ -249,6 +261,7 @@ export default function Screen() {
         </div>
 
         <main className="flex flex-col gap-10 px-6 pb-10">
+          {startError ? <p role="alert">{startError}</p> : null}
           <section aria-labelledby="patients-h">
             <div className="mb-4 flex flex-col gap-1">
               <h2 id="patients-h" style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.2 }}>
@@ -282,7 +295,7 @@ export default function Screen() {
                       onSelect={() => setSelected(p.id)}
                       onClear={() => setSelected(null)}
                       continueLabel={"Open " + p.name + "'s health story"}
-                      onContinue={() => navigate("timeline")}
+                      onContinue={() => start(p.id, "timeline")}
                     />
                   ) : (
                     <li
@@ -394,7 +407,7 @@ export default function Screen() {
                     onClear={() => setSelected(null)}
                     continueLabel={"Continue as " + c.name}
                     note="Demo sign-in only. No password is requested."
-                    onContinue={() => navigate("patients")}
+                    onContinue={() => start(c.id, "patients")}
                   />
                 ))}
               </ul>

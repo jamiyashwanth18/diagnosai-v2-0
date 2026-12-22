@@ -1,5 +1,8 @@
 import { useNavigate as useRouterNavigate } from "react-router-dom";
 
+import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
+
 /**
  * `navigate(route)` in the preview posted a message to the host. Here it is
  * real routing, so the route slug the screen was written against has to
@@ -24,6 +27,19 @@ export function toPath(route: string): string {
       )
       .join("/")
   );
+}
+
+/** Switch persona: revoke the token on the server, forget it here, return to the picker. */
+export function useSwitchPersona(): () => Promise<void> {
+  const navigate = useNavigate();
+  return async () => {
+    try {
+      await api.DELETE("/sessions/current");
+    } finally {
+      clearSessionToken();
+      navigate("persona-picker");
+    }
+  };
 }
 
 export function useNavigate(): (route: string) => void {

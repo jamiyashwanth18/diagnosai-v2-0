@@ -10,6 +10,7 @@ process, so tokens stop working on restart: fine anywhere except a deployed app,
 platform always sets it.
 """
 
+import hashlib
 import os
 import secrets
 from datetime import UTC, datetime, timedelta
@@ -25,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from app.api_model import ApiModel
 from app.database import get_db
-from app.models import User
+from app.models import PersonaSession, User
 
 ADMIN_ROLE = "admin"
 USER_ROLE = "user"
@@ -125,6 +126,47 @@ def current_user(
     if user is None:
         raise _refused()
     return user
+
+
+PATIENT_ROLE = "patient"
+CLINICIAN_ROLE = "clinician"
+SESSION_LIFETIME = timedelta(hours=8)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def current_principal(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    session: Annotated[Session, Depends(get_db)],
+) -> PersonaSession:
+    """The persona session behind the bearer token; 401 when missing, unknown, expired or revoked."""
+    if credentials is None:
+        raise _refused()
+    row = session.scalars(
+        select(PersonaSession).where(
+            PersonaSession.token_hash == hash_token(credentials.credentials)
+        )
+    ).first()
+    if row is None or row.revoked_at is not None or row.expires_at <= datetime.now(UTC):
+        raise _refused()
+    return row
+
+
+def require_clinician(
+    principal: Annotated[PersonaSession, Depends(current_principal)],
+) -> PersonaSession:
+    """For clinician pages: a patient persona is refused with 403."""
+    if principal.role != CLINICIAN_ROLE:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Clinicians only.")
+    return principal
+
+
+def check_patient_access(principal: PersonaSession, patient: str) -> None:
+    """A patient persona may open only its own patient's data (403 otherwise)."""
+    if principal.role == PATIENT_ROLE and principal.patient != patient:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not your data.")
 
 
 @router.post("/login")
