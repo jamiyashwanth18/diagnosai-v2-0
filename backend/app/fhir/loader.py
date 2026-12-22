@@ -72,7 +72,7 @@ def _description(resource: dict[str, Any]) -> str:
 
 
 def _provider(resource: dict[str, Any]) -> str | None:
-    for field in ("requester", "performer", "recorder", "asserter"):
+    for field in ("requester", "performer", "recorder", "asserter", "serviceProvider"):
         value = resource.get(field)
         if isinstance(value, list):
             value = value[0] if value else None

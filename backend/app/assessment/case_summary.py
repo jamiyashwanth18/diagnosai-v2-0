@@ -1,6 +1,6 @@
 """Builds the one-page case summary from a patient's latest assessments (decision support only)."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -13,7 +13,7 @@ from app.assessment.workup import build_workup
 from app.engine.assessment import assess_with_counter_evidence
 from app.evidence.rules import top_evidence
 from app.evidence.service import split_case_evidence
-from app.evidence.sources import source_label
+from app.evidence.sources import PATIENT_REPORTED_MARK, source_label
 from app.models import (
     Assessment,
     ClaimLine,
@@ -36,8 +36,10 @@ from app.schemas import (
     WorkupSuggestionRead,
 )
 from app.seed import seed_claims, seed_personas
+from app.timeline.service import timeline_source_tag
 
 TOP_COUNT = 5
+TOP_WINDOW_DAYS = 270  # top evidence is the recent evidence: within this span of the newest item
 DISCLAIMER = (
     "Decision support only. This summary does not diagnose and does not replace clinical judgement."
 )
@@ -62,19 +64,24 @@ def _timeline_id(db: Session, source: str) -> str | None:
     ).first()
 
 
+def _patient_reported(row: TimelineItem) -> bool:
+    return PATIENT_REPORTED_MARK in row.description.lower()
+
+
 def _item(
     db: Session, source: str, label: str, text: str | None, when: str | None
 ) -> EvidenceItemRead:
     ev = Evidence("", source, None, text or "")
     timeline_id = _timeline_id(db, source)
-    if when is None and timeline_id:
-        row = db.get(TimelineItem, timeline_id)
-        when = row.item_date.isoformat() if row else None
+    row = db.get(TimelineItem, timeline_id) if timeline_id else None
+    if when is None and row:
+        when = row.item_date.isoformat()
     return EvidenceItemRead(
         label=label,
         detail=text or None,
         date=when,
-        source=source_label(ev),
+        # The tag of the target timeline entry, so both show the same source tag.
+        source=source_label(ev) if not row or _patient_reported(row) else timeline_source_tag(row),
         timeline_item_id=timeline_id,
     )
 
@@ -84,7 +91,6 @@ def _from_evidence(db: Session, e: Evidence, label: str | None = None) -> Eviden
     item = _item(
         db, e.source, label or text[:80] or e.kind, text, e.when.isoformat() if e.when else None
     )
-    item.source = source_label(e)
     return item
 
 
@@ -208,12 +214,19 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
         )
 
     by_source = {e.source: e for e in facts.evidence}
+    against_sources = {c.get("source") for c in (axspa.counter_evidence or [])}
     ordered: list[EvidenceItemRead] = []
     seen: set[str] = set()
+    seen_entries: set[str] = set()
 
     def add(source: str, item: EvidenceItemRead) -> None:
-        if source and source not in seen and item.timeline_item_id:
+        """Top evidence argues for the case: one item per timeline entry, none from the counter-evidence."""
+        entry = item.timeline_item_id
+        if source and source not in seen and source not in against_sources and entry:
+            if entry in seen_entries:
+                return
             seen.add(source)
+            seen_entries.add(entry)
             ordered.append(item)
 
     for t in top_evidence(facts.evidence):
@@ -231,6 +244,11 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     for e in facts.evidence:
         if not e.text:
             add(e.source, _from_evidence(db, e))
+    ordered.sort(key=lambda i: i.date or "", reverse=True)  # newest first; stable on ties
+    dated = [date.fromisoformat(i.date[:10]) for i in ordered if i.date]
+    if dated:
+        cutoff = max(dated) - timedelta(days=TOP_WINDOW_DAYS)
+        ordered = [i for i in ordered if not i.date or date.fromisoformat(i.date[:10]) >= cutoff]
     top = ordered[:TOP_COUNT]
     for i, item in enumerate(top, start=1):
         item.rank = i
@@ -244,7 +262,6 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     evidence_for += [
         _from_evidence(db, e) for e in facts.evidence if e.kind == "finding" and not e.negated
     ]
-    against_sources = {c.get("source") for c in (axspa.counter_evidence or [])}
     evidence_for += [
         _from_evidence(db, e)
         for e in facts.evidence

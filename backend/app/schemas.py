@@ -5,7 +5,7 @@ generated route returns until it has been implemented. Every model is an ApiMode
 so its JSON uses camelCase names (app/api_model.py).
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from app.api_model import ApiModel
@@ -116,6 +116,30 @@ class ClinicianPatientItem(ApiModel):
 
 class ClinicianPatientListResponse(ApiModel):
     patients: list[ClinicianPatientItem]
+
+
+class TimelineItemRead(ApiModel):
+    """One dated record or claim on the patient's timeline. Patient-safe: no tier, score or condition."""
+
+    id: str
+    item_date: date
+    description: str
+    provider: str | None = None
+    source_tag: Literal["Record", "Insurance claim"]
+    diagnosis_code: str | None = None
+    claim_type: str | None = None
+    focused: bool = False
+
+
+class TimelineResponse(ApiModel):
+    """The merged timeline of records and claims, in the stated order."""
+
+    patient_id: str
+    patient_name: str
+    synthetic: bool = True
+    order: Literal["asc", "desc"]
+    focus: str | None = None
+    items: list[TimelineItemRead] = []
 
 
 class UserCreate(ApiModel):

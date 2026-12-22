@@ -50,7 +50,7 @@ function TopEvidenceList({ items, patientId }: { items: Evidence[]; patientId: s
               {" "}
               <Link
                 className="underline"
-                to={`/timeline?patient=${encodeURIComponent(patientId)}&item=${encodeURIComponent(e.timelineItemId)}`}
+                to={`/timeline?patient=${encodeURIComponent(patientId)}&focus=${encodeURIComponent(e.timelineItemId)}`}
               >
                 View source
               </Link>
@@ -176,7 +176,11 @@ export default function Screen() {
                             <a
                               key={i}
                               className="ml-2 underline"
-                              href={id ? `/timeline?item=${encodeURIComponent(id)}` : "/timeline"}
+                              href={
+                                id
+                                  ? `/timeline?patient=${encodeURIComponent(patientId)}&focus=${encodeURIComponent(id)}`
+                                  : "/timeline"
+                              }
                             >
                               Source: {name}
                             </a>
