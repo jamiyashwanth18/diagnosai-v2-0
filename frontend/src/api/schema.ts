@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Patient Risk
+         * @description Clinician screens only: each patient's risk tier next to the reasons behind it.
+         */
+        get: operations["list_patient_risk_patients_risk_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions": {
         parameters: {
             query?: never;
@@ -136,6 +156,19 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** CriterionResultRead */
+        CriterionResultRead: {
+            /** Criterionkey */
+            criterionKey: string;
+            /** Label */
+            label: string;
+            /** Met */
+            met: boolean;
+            /** Points */
+            points?: number | null;
+            /** Cited */
+            cited: Record<string, never>[];
+        };
         /**
          * CurrentPrincipal
          * @description Who is acting: a patient persona or a clinician.
@@ -178,6 +211,30 @@ export interface components {
         LoginResponse: {
             /** Token */
             token: string;
+        };
+        /**
+         * PatientRiskItem
+         * @description A patient's risk tier with the reasons behind it. Clinician screens only.
+         */
+        PatientRiskItem: {
+            /** Synthheroid */
+            synthHeroId: string;
+            /** Name */
+            name: string;
+            /** Tier */
+            tier: string;
+            /** Reasons */
+            reasons: components["schemas"]["CriterionResultRead"][];
+            /**
+             * Whatweneed
+             * @default []
+             */
+            whatWeNeed: string[];
+        };
+        /** PatientRiskListResponse */
+        PatientRiskListResponse: {
+            /** Patients */
+            patients: components["schemas"]["PatientRiskItem"][];
         };
         /**
          * PersonaItem
@@ -314,6 +371,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonaListResponse"];
+                };
+            };
+        };
+    };
+    list_patient_risk_patients_risk_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientRiskListResponse"];
                 };
             };
         };

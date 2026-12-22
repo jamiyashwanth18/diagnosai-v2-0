@@ -65,6 +65,41 @@ class SessionResponse(CurrentPrincipal):
     token: str
 
 
+class CriterionResultRead(ApiModel):
+    criterion_key: str
+    label: str
+    met: bool
+    points: int | None = None
+    cited: list[dict]
+
+
+class AssessmentRead(ApiModel):
+    id: str
+    patient_id: str
+    pack: str
+    tier: str
+    spartan_points: int | None = None
+    spartan_threshold: int | None = None
+    alternative: str | None = None
+    counter_evidence: list[dict] = []
+    criteria: list[CriterionResultRead]
+    what_we_need: list[str] = []
+
+
+class PatientRiskItem(ApiModel):
+    """A patient's risk tier with the reasons behind it. Clinician screens only."""
+
+    synth_hero_id: str
+    name: str
+    tier: str
+    reasons: list[CriterionResultRead]
+    what_we_need: list[str] = []
+
+
+class PatientRiskListResponse(ApiModel):
+    patients: list[PatientRiskItem]
+
+
 class UserCreate(ApiModel):
     email: str
     role: str

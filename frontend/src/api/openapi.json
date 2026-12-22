@@ -95,6 +95,33 @@
         }
       }
     },
+    "/patients/risk": {
+      "get": {
+        "tags": [
+          "Personas"
+        ],
+        "summary": "List Patient Risk",
+        "description": "Clinician screens only: each patient's risk tier next to the reasons behind it.",
+        "operationId": "list_patient_risk_patients_risk_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientRiskListResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/sessions": {
       "post": {
         "tags": [
@@ -236,6 +263,48 @@
         "title": "ClinicianRole",
         "description": "One clinician role the demo user can take."
       },
+      "CriterionResultRead": {
+        "properties": {
+          "criterionKey": {
+            "type": "string",
+            "title": "Criterionkey"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "met": {
+            "type": "boolean",
+            "title": "Met"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "cited": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Cited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criterionKey",
+          "label",
+          "met",
+          "cited"
+        ],
+        "title": "CriterionResultRead"
+      },
       "CurrentPrincipal": {
         "properties": {
           "role": {
@@ -338,6 +407,62 @@
           "token"
         ],
         "title": "LoginResponse"
+      },
+      "PatientRiskItem": {
+        "properties": {
+          "synthHeroId": {
+            "type": "string",
+            "title": "Synthheroid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionResultRead"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "whatWeNeed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Whatweneed",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "synthHeroId",
+          "name",
+          "tier",
+          "reasons"
+        ],
+        "title": "PatientRiskItem",
+        "description": "A patient's risk tier with the reasons behind it. Clinician screens only."
+      },
+      "PatientRiskListResponse": {
+        "properties": {
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/PatientRiskItem"
+            },
+            "type": "array",
+            "title": "Patients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients"
+        ],
+        "title": "PatientRiskListResponse"
       },
       "PersonaItem": {
         "properties": {
