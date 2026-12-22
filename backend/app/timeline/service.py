@@ -5,19 +5,14 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.evidence.sources import PATIENT_REPORTED, PATIENT_REPORTED_MARK
 from app.models import ClaimLine, DemoPersona, Patient, TimelineItem
 from app.schemas import TimelineItemRead, TimelineResponse
 
 
-def timeline_source_tag(row: TimelineItem) -> str:
-    """One tag: a claim line is an 'Insurance claim', a patient-reported note keeps its own
-    label, every other item is a 'Record'. Case evidence shows this same tag."""
-    if row.claim_line_id:
-        return "Insurance claim"
-    if PATIENT_REPORTED_MARK in row.description.lower():
-        return PATIENT_REPORTED
-    return "Record"
+def timeline_source_tag(row: TimelineItem) -> Literal["Record", "Insurance claim"]:
+    """One tag: a claim line is an 'Insurance claim', every other item is a 'Record'.
+    Case evidence shows this same tag."""
+    return "Insurance claim" if row.claim_line_id else "Record"
 
 
 def build_timeline(
