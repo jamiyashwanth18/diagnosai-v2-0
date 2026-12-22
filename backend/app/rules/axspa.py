@@ -38,7 +38,7 @@ class AxSpaPack:
         pain = [e for e in found("back_pain_icd10") if e.kind in ("condition", "claim")]
         flags = {
             "inflammatory_back_pain": found("inflammatory_back_pain"),
-            "hla_b27": found("hla_b27_loinc"),
+            "hla_b27": [e for e in found("hla_b27_loinc") if "negative" not in e.text.lower()],
             "sacroiliitis": found("sacroiliitis_icd10"),
         }
         dates = [e.when for e in facts.evidence if e.when]
