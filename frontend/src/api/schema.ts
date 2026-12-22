@@ -748,7 +748,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description This patient does not exist. */
+            /** @description This patient does not exist. / This timeline entry does not exist for this patient. */
             404: {
                 headers: {
                     [name: string]: unknown;

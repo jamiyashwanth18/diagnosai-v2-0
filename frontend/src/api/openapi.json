@@ -235,7 +235,7 @@
             "description": "A patient can open only their own timeline."
           },
           "404": {
-            "description": "This patient does not exist."
+            "description": "This patient does not exist. / This timeline entry does not exist for this patient."
           },
           "422": {
             "description": "Validation Error",

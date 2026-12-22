@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.assessment.case_summary import _lookup_patient
 from app.auth import check_patient_access, current_principal
 from app.database import get_db
-from app.errors import NOT_SIGNED_IN, NOT_YOUR_DATA, PATIENT_NOT_FOUND
+from app.errors import NOT_SIGNED_IN, NOT_YOUR_DATA, PATIENT_NOT_FOUND, TIMELINE_ITEM_NOT_FOUND
 from app.models import PersonaSession
 from app.schemas import TimelineResponse
 from app.timeline.service import build_timeline
@@ -21,7 +21,9 @@ router = APIRouter(tags=["Patient"])
     responses={
         NOT_SIGNED_IN.status: {"description": NOT_SIGNED_IN.message},
         NOT_YOUR_DATA.status: {"description": NOT_YOUR_DATA.message},
-        PATIENT_NOT_FOUND.status: {"description": PATIENT_NOT_FOUND.message},
+        PATIENT_NOT_FOUND.status: {
+            "description": f"{PATIENT_NOT_FOUND.message} / {TIMELINE_ITEM_NOT_FOUND.message}"
+        },
     },
 )
 def get_timeline(
@@ -36,4 +38,9 @@ def get_timeline(
     if patient is None:
         raise HTTPException(PATIENT_NOT_FOUND.status, PATIENT_NOT_FOUND.message)
     check_patient_access(principal, patient.persona_id)
-    return build_timeline(db, patient, order, focus)
+    try:
+        return build_timeline(db, patient, order, focus)
+    except LookupError:
+        raise HTTPException(
+            TIMELINE_ITEM_NOT_FOUND.status, TIMELINE_ITEM_NOT_FOUND.message
+        ) from None

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { api } from "@/api/client";
@@ -74,6 +74,11 @@ export default function Screen() {
     };
   }, [patientId, order, focus]);
 
+  const focusedRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (data && !loading) focusedRef.current?.scrollIntoView?.({ block: "center" });
+  }, [data, loading]);
+
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">
       <h1 className="text-2xl font-semibold">Your health story</h1>
@@ -96,7 +101,10 @@ export default function Screen() {
           {data.items.map((item) => (
             <li
               key={item.id}
-              className="min-w-0 rounded border p-3 break-words"
+              ref={item.focused ? focusedRef : undefined}
+              className={`min-w-0 rounded border p-3 break-words ${
+                item.focused ? "border-2 bg-yellow-50" : ""
+              }`}
               aria-current={item.focused ? "true" : undefined}
             >
               <p className="text-sm font-semibold">{item.itemDate}</p>

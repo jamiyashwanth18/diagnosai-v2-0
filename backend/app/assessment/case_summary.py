@@ -36,6 +36,7 @@ from app.schemas import (
     WorkupSuggestionRead,
 )
 from app.seed import seed_claims, seed_personas
+from app.timeline.service import timeline_source_tag
 
 TOP_COUNT = 5
 DISCLAIMER = (
@@ -67,14 +68,15 @@ def _item(
 ) -> EvidenceItemRead:
     ev = Evidence("", source, None, text or "")
     timeline_id = _timeline_id(db, source)
-    if when is None and timeline_id:
-        row = db.get(TimelineItem, timeline_id)
-        when = row.item_date.isoformat() if row else None
+    row = db.get(TimelineItem, timeline_id) if timeline_id else None
+    if when is None and row:
+        when = row.item_date.isoformat()
     return EvidenceItemRead(
         label=label,
         detail=text or None,
         date=when,
-        source=source_label(ev),
+        # The tag of the target timeline entry, so both show the same source tag.
+        source=timeline_source_tag(row) if row else source_label(ev),
         timeline_item_id=timeline_id,
     )
 
@@ -84,7 +86,6 @@ def _from_evidence(db: Session, e: Evidence, label: str | None = None) -> Eviden
     item = _item(
         db, e.source, label or text[:80] or e.kind, text, e.when.isoformat() if e.when else None
     )
-    item.source = source_label(e)
     return item
 
 

@@ -83,7 +83,7 @@ describe("Case summary", () => {
     vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
     renderIt();
     const link = await screen.findByRole("link", { name: /PCP note/ });
-    expect(link.getAttribute("href")).toBe("/timeline?item=t1");
+    expect(link.getAttribute("href")).toBe("/timeline?patient=synth-hero-01&focus=t1");
     expect(screen.getByText(/Age under 45: Not met/)).toBeTruthy();
   });
 
@@ -138,7 +138,7 @@ describe("Case summary", () => {
     );
     renderIt();
     const link = await screen.findByRole("link", { name: "View source" });
-    expect(link.getAttribute("href")).toContain("item=t9");
+    expect(link.getAttribute("href")).toBe("/timeline?patient=synth-hero-01&focus=t9");
   });
 
   it("[AC-045] shows evidence for and against", async () => {

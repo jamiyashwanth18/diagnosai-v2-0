@@ -104,6 +104,33 @@ describe("Timeline", () => {
     expect(screen.getAllByText(/^(Record|Insurance claim)$/)).toHaveLength(2);
   });
 
+  it("[AC-024] asks for the focused entry, scrolls to it and highlights it", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const b = body("desc");
+    b.items[1] = { ...b.items[1], focused: true };
+    vi.mocked(api.GET).mockResolvedValue(apiOk(b) as never);
+    render(
+      <MemoryRouter initialEntries={["/timeline?patient=synth-hero-01&focus=b"]}>
+        <Timeline />
+      </MemoryRouter>,
+    );
+    const li = (await screen.findByText("Lab result")).closest("li");
+    expect(li?.getAttribute("aria-current")).toBe("true");
+    expect(JSON.stringify(vi.mocked(api.GET).mock.calls[0][1])).toContain('"focus":"b"');
+    expect(scroll).toHaveBeenCalled();
+  });
+
+  it("[AC-025] shows the focused entry's date and source tag", async () => {
+    const b = body("desc");
+    b.items[0] = { ...b.items[0], focused: true };
+    vi.mocked(api.GET).mockResolvedValue(apiOk(b) as never);
+    renderIt();
+    const li = (await screen.findByText("Orthopedic visit")).closest("li");
+    expect(li?.textContent).toContain("2024-05-21");
+    expect(li?.textContent).toContain("Record");
+  });
+
   it("[AC-016] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "A patient can open only their own timeline." }) as never,
