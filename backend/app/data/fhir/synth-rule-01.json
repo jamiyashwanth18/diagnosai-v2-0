@@ -1,0 +1,61 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-r1",
+    "name": [
+     {
+      "given": [
+       "Sam"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1991-02-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c1-0",
+    "subject": {
+     "reference": "Patient/pt-r1"
+    },
+    "code": {
+     "text": "Chronic low back pain"
+    },
+    "onsetDateTime": "2020-01-09"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c1-1",
+    "subject": {
+     "reference": "Patient/pt-r1"
+    },
+    "code": {
+     "text": "Inflammatory back pain"
+    },
+    "onsetDateTime": "2024-02-12"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o1-0",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-r1"
+    },
+    "code": {
+     "text": "HLA-B27 positive"
+    },
+    "effectiveDateTime": "2024-03-10"
+   }
+  }
+ ]
+}

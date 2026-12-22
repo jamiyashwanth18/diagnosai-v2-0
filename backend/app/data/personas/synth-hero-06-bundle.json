@@ -1,34 +1,8 @@
-{
- "resourceType": "Bundle",
- "type": "collection",
- "entry": [
-  {
-   "resource": {
-    "resourceType": "Patient",
-    "id": "pt-6",
-    "name": [
-     {
-      "given": [
-       "Dana"
-      ]
-     }
-    ],
-    "gender": "female",
-    "birthDate": "1966-01-15"
-   }
-  },
-  {
-   "resource": {
-    "resourceType": "Condition",
-    "id": "cond-6",
-    "subject": {
-     "reference": "Patient/pt-6"
-    },
-    "code": {
-     "text": "Chronic low back pain"
-    },
-    "onsetDateTime": "2016-03-01"
-   }
-  }
- ]
-}
+{"resourceType":"Bundle","type":"collection","entry":[
+{"resource":{"resourceType":"Patient","id":"pt-6","name":[{"given":["Dana"]}],"gender":"female","birthDate":"1985-01-15"}},
+{"resource":{"resourceType":"Condition","id":"cond-6","subject":{"reference":"Patient/pt-6"},"code":{"text":"Widespread pain"},"onsetDateTime":"2022-11-01"}},
+{"resource":{"resourceType":"Condition","id":"cond-6-sl","subject":{"reference":"Patient/pt-6"},"code":{"text":"Poor sleep noted at visits"},"onsetDateTime":"2023-01-10"}},
+{"resource":{"resourceType":"Observation","id":"obs-6-crp","status":"final","subject":{"reference":"Patient/pt-6"},"code":{"text":"C-reactive protein (CRP) 2 mg/L, normal"},"effectiveDateTime":"2023-11-15"}},
+{"resource":{"resourceType":"Observation","id":"obs-6-esr","status":"final","subject":{"reference":"Patient/pt-6"},"code":{"text":"ESR 8 mm/h, normal"},"effectiveDateTime":"2023-11-15"}},
+{"resource":{"resourceType":"Observation","id":"obs-6-nsaid","status":"final","subject":{"reference":"Patient/pt-6"},"code":{"text":"Poor response to NSAIDs: naproxen then ibuprofen, no relief"},"effectiveDateTime":"2023-08-01"}}
+]}

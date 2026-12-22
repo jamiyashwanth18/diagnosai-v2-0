@@ -19,6 +19,15 @@
   },
   {
    "resource": {
+    "id": "dev1",
+    "resourceType": "Device",
+    "type": {
+     "text": "Wrist splint"
+    }
+   }
+  },
+  {
+   "resource": {
     "resourceType": "Condition",
     "id": "c1",
     "subject": {

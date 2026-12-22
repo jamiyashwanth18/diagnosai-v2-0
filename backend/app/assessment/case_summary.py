@@ -16,6 +16,7 @@ from app.models import (
     Patient,
     TimelineItem,
 )
+from app.personas.loader import load_personas
 from app.rules.pack import Evidence
 from app.rules.service import build_facts
 from app.schemas import (
@@ -26,6 +27,7 @@ from app.schemas import (
     EvidenceItemRead,
     WorkupSuggestionRead,
 )
+from app.seed import seed_claims, seed_personas
 
 TOP_COUNT = 5
 DISCLAIMER = (
@@ -56,12 +58,16 @@ def _item(
     db: Session, source: str, label: str, text: str | None, when: str | None
 ) -> EvidenceItemRead:
     ev = Evidence("", source, None, text or "")
+    timeline_id = _timeline_id(db, source)
+    if when is None and timeline_id:
+        row = db.get(TimelineItem, timeline_id)
+        when = row.item_date.isoformat() if row else None
     return EvidenceItemRead(
         label=label,
         detail=text or None,
         date=when,
         source=source_label(ev),
-        timeline_item_id=_timeline_id(db, source),
+        timeline_item_id=timeline_id,
     )
 
 
@@ -96,11 +102,23 @@ def _tier_and_reason(tier: str, criteria: list[CriterionResult], alternative: st
     return tier, "Signals found: " + "; ".join(met[:3]) + "."
 
 
-def _lookup_patient(db: Session, patient_id: str) -> Patient | None:
+def _find_patient(db: Session, patient_id: str) -> Patient | None:
     return (
         db.get(Patient, patient_id)
         or db.scalars(select(Patient).where(Patient.persona_id == patient_id)).first()
     )
+
+
+def _lookup_patient(db: Session, patient_id: str) -> Patient | None:
+    """Find a patient by id or persona id; load the hero personas first when it is missing."""
+    found = _find_patient(db, patient_id)
+    if found is None:
+        seed_personas(db)
+        seed_claims(db)
+        load_personas(db)
+        db.commit()
+        found = _find_patient(db, patient_id)
+    return found
 
 
 def _latest(db: Session, patient_id: str, pack: str) -> Assessment | None:
@@ -174,6 +192,9 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
         if row.met
         for c in row.cited
     ]
+    evidence_for += [
+        _from_evidence(db, e) for e in facts.evidence if e.kind == "finding" and not e.negated
+    ]
     against = [_from_cited(db, c) for c in (axspa.counter_evidence or [])]
     against += [_from_evidence(db, e) for e in facts.evidence if e.negated]
 
@@ -218,7 +239,7 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     persona = db.get(DemoPersona, patient.persona_id)
     return CaseSummaryResponse(
         tier_block=CaseTierBlock(tier=tier, reason=reason),
-        patient_id=pid,
+        patient_id=patient.persona_id,
         patient_name=persona.name if persona else patient.persona_id,
         top_evidence=ordered[:TOP_COUNT],
         evidence_for=evidence_for,

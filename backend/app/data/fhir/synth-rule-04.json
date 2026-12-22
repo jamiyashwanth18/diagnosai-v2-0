@@ -1,0 +1,48 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-r4",
+    "name": [
+     {
+      "given": [
+       "Walter"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1964-01-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c4-0",
+    "subject": {
+     "reference": "Patient/pt-r4"
+    },
+    "code": {
+     "text": "Chronic back pain"
+    },
+    "onsetDateTime": "2016-06-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o4-0",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-r4"
+    },
+    "code": {
+     "text": "HLA-B27 positive"
+    },
+    "effectiveDateTime": "2022-04-11"
+   }
+  }
+ ]
+}

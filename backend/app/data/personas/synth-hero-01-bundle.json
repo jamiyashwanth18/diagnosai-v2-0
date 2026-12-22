@@ -58,6 +58,33 @@
   },
   {
    "resource": {
+    "resourceType": "Condition",
+    "id": "c4",
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "code": {
+     "text": "Uveitis"
+    },
+    "onsetDateTime": "2023-03-14"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o2",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "code": {
+     "text": "C-reactive protein 14 mg/L"
+    },
+    "effectiveDateTime": "2023-03-14"
+   }
+  },
+  {
+   "resource": {
     "resourceType": "Observation",
     "id": "o1",
     "status": "final",

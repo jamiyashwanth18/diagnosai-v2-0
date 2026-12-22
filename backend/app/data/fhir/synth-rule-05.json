@@ -1,0 +1,47 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-r5",
+    "name": [
+     {
+      "given": [
+       "Elena"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1978-03-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c5-0",
+    "subject": {
+     "reference": "Patient/pt-r5"
+    },
+    "code": {
+     "text": "Back pain"
+    },
+    "onsetDateTime": "2023-02-06"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c5-1",
+    "subject": {
+     "reference": "Patient/pt-r5"
+    },
+    "code": {
+     "text": "Inflammatory back pain"
+    },
+    "onsetDateTime": "2024-03-02"
+   }
+  }
+ ]
+}
