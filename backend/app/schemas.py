@@ -135,6 +135,7 @@ class EvidenceItemRead(ApiModel):
     date: str | None = None
     source: str
     timeline_item_id: str | None = None
+    rank: int | None = None
 
 
 class ConflictingLabelRead(ApiModel):

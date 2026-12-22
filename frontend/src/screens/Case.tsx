@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
@@ -27,6 +27,32 @@ function EvidenceList({ items }: { items: Evidence[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function TopEvidenceList({ items, patientId }: { items: Evidence[]; patientId: string }) {
+  if (items.length === 0) return null;
+  return (
+    <ol className="list-decimal pl-5" data-testid="top-evidence">
+      {items.map((e, i) => (
+        <li key={i}>
+          <span>{e.label}</span>
+          {e.date ? <span> ({e.date})</span> : null}{" "}
+          <span className="rounded border px-1 text-xs">{e.source}</span>
+          {e.timelineItemId ? (
+            <>
+              {" "}
+              <Link
+                className="underline"
+                to={`/timeline?patient=${encodeURIComponent(patientId)}&item=${encodeURIComponent(e.timelineItemId)}`}
+              >
+                View source
+              </Link>
+            </>
+          ) : null}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -89,7 +115,7 @@ export default function Screen() {
             <p>{data.tierBlock.reason}</p>
           </section>
           <Section title="Top evidence">
-            <EvidenceList items={data.topEvidence.slice(0, 5)} />
+            <TopEvidenceList items={data.topEvidence.slice(0, 5)} patientId={patientId} />
           </Section>
           <Section title="Evidence for">
             <EvidenceList items={data.evidenceFor} />

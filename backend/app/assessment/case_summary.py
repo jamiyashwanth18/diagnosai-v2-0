@@ -1,5 +1,7 @@
 """Builds the one-page case summary from a patient's latest assessments (decision support only)."""
 
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -168,7 +170,7 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     seen: set[str] = set()
 
     def add(source: str, item: EvidenceItemRead) -> None:
-        if source and source not in seen:
+        if source and source not in seen and item.timeline_item_id:
             seen.add(source)
             ordered.append(item)
 
@@ -180,11 +182,16 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
         for c in row.cited if row.met else []:
             add(c.get("source", ""), _from_cited(db, c, row.label))
     live = [e for e in facts.evidence if not e.negated and e.text]
-    for e in sorted(live, key=lambda e: (e.when is None, e.when, e.source), reverse=False):
+    for e in sorted(
+        live, key=lambda e: (e.when is not None, e.when or date.min, e.source), reverse=True
+    ):
         add(e.source, _from_evidence(db, e))
     for e in facts.evidence:
         if not e.text:
             add(e.source, _from_evidence(db, e))
+    top = ordered[:TOP_COUNT]
+    for i, item in enumerate(top, start=1):
+        item.rank = i
 
     evidence_for = [
         _from_cited(db, c, row.label)
@@ -241,7 +248,7 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
         tier_block=CaseTierBlock(tier=tier, reason=reason),
         patient_id=patient.persona_id,
         patient_name=persona.name if persona else patient.persona_id,
-        top_evidence=ordered[:TOP_COUNT],
+        top_evidence=top,
         evidence_for=evidence_for,
         evidence_against=against,
         conflicting_labels=conflicting,

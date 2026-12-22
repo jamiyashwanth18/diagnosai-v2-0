@@ -352,6 +352,8 @@ export interface components {
             source: string;
             /** Timelineitemid */
             timelineItemId?: string | null;
+            /** Rank */
+            rank?: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

@@ -65,6 +65,35 @@ describe("Case summary", () => {
     ).toBeTruthy();
   });
 
+  it("[AC-042] shows five ranked items with date, source tag and a source link", async () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({
+      ...ev(`Item ${i + 1}`),
+      timelineItemId: `t${i + 1}`,
+    }));
+    vi.mocked(api.GET).mockResolvedValue(apiOk({ ...body("High"), topEvidence: six }));
+    renderIt();
+    const list = await screen.findByTestId("top-evidence");
+    expect(list.querySelectorAll("li").length).toBe(5);
+    expect(list.textContent).toContain("2025-02-11");
+    expect(list.textContent).toContain("Lab result");
+  });
+
+  it("[AC-043] shows only the items that exist", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    const list = await screen.findByTestId("top-evidence");
+    expect(list.querySelectorAll("li").length).toBe(1);
+  });
+
+  it("[AC-044] links each item to its source", async () => {
+    vi.mocked(api.GET).mockResolvedValue(
+      apiOk({ ...body("High"), topEvidence: [{ ...ev("MRI"), timelineItemId: "t9" }] }),
+    );
+    renderIt();
+    const link = await screen.findByRole("link", { name: "View source" });
+    expect(link.getAttribute("href")).toContain("item=t9");
+  });
+
   it("[AC-040] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "Only clinicians can read the case." }, 403),
