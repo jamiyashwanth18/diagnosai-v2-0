@@ -3,6 +3,16 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## a36cf547ce65 — 2026-12-22
+
+**Commit:** `a36cf54`
+
+**Delivered:**
+- US-006: See my records and claims in one timeline
+- US-007: Source tags on every timeline item
+- US-008: Patient side never shows risk or a likely disease
+- US-009: Clinician opens a timeline item from evidence
+
 ## 5224714a87c7 — 2026-12-22
 
 **Commit:** `5224714`
