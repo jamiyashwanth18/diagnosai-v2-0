@@ -428,6 +428,14 @@
             },
             "type": "array",
             "title": "Reasons"
+          },
+          "whatWeNeed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Whatweneed",
+            "default": []
           }
         },
         "type": "object",

@@ -32,7 +32,7 @@ def test_ac031_tier_is_for_clinicians_only_with_reasons(
     ok = client.get("/patients/risk", headers={"Authorization": f"Bearer {tok}"})
     assert ok.status_code == 200
     for p in ok.json()["patients"]:
-        assert p["tier"] in ("High", "Moderate", "Low") and p["reasons"]
+        assert p["tier"] in ("High", "Moderate", "Low", "Insufficient history") and p["reasons"]
 
 
 def test_ac007_lists_unavailable_persona_with_reason(

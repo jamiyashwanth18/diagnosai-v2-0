@@ -83,6 +83,7 @@ class AssessmentRead(ApiModel):
     alternative: str | None = None
     counter_evidence: list[dict] = []
     criteria: list[CriterionResultRead]
+    what_we_need: list[str] = []
 
 
 class PatientRiskItem(ApiModel):
@@ -92,6 +93,7 @@ class PatientRiskItem(ApiModel):
     name: str
     tier: str
     reasons: list[CriterionResultRead]
+    what_we_need: list[str] = []
 
 
 class PatientRiskListResponse(ApiModel):

@@ -28,6 +28,21 @@ describe("Clinician patient list", () => {
     expect(["Moderate", "High"]).toContain(tier);
   });
 
+  it("[AC-032] shows Luis as Insufficient history and never as Low", () => {
+    renderIt();
+    const chip = rowOf("Luis").querySelector("[data-tier]") as HTMLElement;
+    expect(chip.getAttribute("data-tier")).toBe("Insufficient history");
+    expect(within(rowOf("Luis")).queryByText("Low")).toBeNull();
+  });
+
+  it("[AC-034] styles Insufficient history differently from Low", () => {
+    renderIt();
+    const insufficient = rowOf("Luis").querySelector("[data-tier]") as HTMLElement;
+    const low = document.querySelector('[data-tier="Low"]') as HTMLElement;
+    expect(insufficient.textContent).not.toBe(low.textContent);
+    expect(insufficient.style.border).not.toBe(low.style.border);
+  });
+
   it("[AC-031] shows each tier next to its reasons", () => {
     renderIt();
     const row = rowOf("Marcus");

@@ -98,7 +98,7 @@ class Assessment(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, nullable=False)
     patient_id: Mapped[str] = mapped_column(ForeignKey("patient.id"), nullable=False, index=True)
     pack: Mapped[str] = mapped_column(String(32), nullable=False)
-    tier: Mapped[str] = mapped_column(String(16), nullable=False)
+    tier: Mapped[str] = mapped_column(String(32), nullable=False)
     spartan_points: Mapped[int | None] = mapped_column(nullable=True)
     spartan_threshold: Mapped[int | None] = mapped_column(nullable=True)
     alternative: Mapped[str | None] = mapped_column(String(255), nullable=True)

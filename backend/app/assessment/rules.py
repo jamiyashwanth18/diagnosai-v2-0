@@ -6,7 +6,10 @@ Clinician-facing only. Thresholds and terms are pending clinical review.
 from dataclasses import dataclass
 from datetime import date
 
+from app.assessment.needs import INSUFFICIENT
 from app.rules.pack import Evidence, Facts
+
+MIN_HISTORY_DAYS = 365
 
 HIGH_AT = 6
 MODERATE_AT = 3
@@ -57,6 +60,12 @@ def _age(born: date, on: date) -> int:
     return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
 
 
+def _too_short(facts: Facts) -> bool:
+    """True when the reachable records cover under a year (dated evidence first to last)."""
+    dated = [e.when for e in facts.evidence if e.when]
+    return bool(dated) and (max(dated) - min(dated)).days < MIN_HISTORY_DAYS
+
+
 def score(facts: Facts, provider_count: int) -> tuple[str, tuple[Reason, ...]]:
     live = [e for e in facts.evidence if not e.negated]
     reasons: list[Reason] = []
@@ -105,4 +114,6 @@ def score(facts: Facts, provider_count: int) -> tuple[str, tuple[Reason, ...]]:
 
     total = sum(r.points for r in reasons)
     tier = "High" if total >= HIGH_AT else "Moderate" if total >= MODERATE_AT else "Low"
+    if tier == "Low" and _too_short(facts):
+        tier = INSUFFICIENT
     return tier, tuple(reasons)

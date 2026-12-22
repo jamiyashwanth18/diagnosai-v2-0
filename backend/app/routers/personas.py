@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.assessment.needs import what_we_need
 from app.assessment.service import PACK, assess_risk_tier
 from app.auth import require_clinician
 from app.database import get_db
@@ -72,6 +73,7 @@ def list_patient_risk(
                 synth_hero_id=persona.persona_id,
                 name=persona.name,
                 tier=assessment.tier,
+                what_we_need=what_we_need(assessment.tier),
                 reasons=[
                     CriterionResultRead(
                         criterion_key=r.criterion_key,

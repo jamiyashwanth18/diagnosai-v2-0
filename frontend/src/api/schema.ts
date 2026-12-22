@@ -225,6 +225,11 @@ export interface components {
             tier: string;
             /** Reasons */
             reasons: components["schemas"]["CriterionResultRead"][];
+            /**
+             * Whatweneed
+             * @default []
+             */
+            whatWeNeed: string[];
         };
         /** PatientRiskListResponse */
         PatientRiskListResponse: {

@@ -63,6 +63,14 @@ describe("Case summary", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("[AC-033] lists what we need, with the intake and older records, for Insufficient history", async () => {
+    renderIt();
+    fireEvent.click(screen.getByRole("button", { name: "Luis" }));
+    expect((await screen.findAllByText("What we need")).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Patient intake with back pain onset/)).toBeTruthy();
+    expect(screen.getByText(/Records from before March 2026/)).toBeTruthy();
+  });
+
   it("[AC-027] shows the SPARTAN points total and the threshold of 3", async () => {
     renderIt();
     expect(await screen.findByText(/SPARTAN-style points: 7 of 8/)).toBeTruthy();
