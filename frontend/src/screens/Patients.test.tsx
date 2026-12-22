@@ -1,13 +1,39 @@
-import { render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+
+import { api } from "@/api/client";
+import { apiError, apiOk } from "@/api/test-responses";
 
 import Patients from "./Patients";
 
+vi.mock("@/api/client", () => ({ api: { GET: vi.fn(), DELETE: vi.fn() } }));
+
+const patients = [
+  ["Marcus", "high", false, 84],
+  ["Priya", "moderate", false, 72],
+  ["Hannah", "moderate", false, 60],
+  ["Maya", "high", false, 66],
+  ["Luis", null, true, 10],
+  ["Dana", "moderate", false, 48],
+].map(([name, tier, insufficientHistory, monthsOfHistory], i) => ({
+  patientId: `id-${i}`,
+  synthHeroId: `synth-hero-0${i + 1}`,
+  name: name as string,
+  tier: tier as string | null,
+  insufficientHistory: insufficientHistory as boolean,
+  reason: `Reason for ${name}`,
+  monthsOfHistory: monthsOfHistory as number,
+}));
+
 function renderIt() {
   return render(
-    <MemoryRouter>
-      <Patients />
+    <MemoryRouter initialEntries={["/patients"]}>
+      <Routes>
+        <Route path="/patients" element={<Patients />} />
+        <Route path="/case" element={<p>case page</p>} />
+      </Routes>
     </MemoryRouter>,
   );
 }
@@ -17,38 +43,32 @@ function rowOf(name: string) {
 }
 
 describe("Clinician patient list", () => {
-  it("[AC-029] shows Marcus as High", () => {
+  it("[AC-055] shows tier, reason and months for each patient", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk({ patients }));
     renderIt();
-    expect(rowOf("Marcus").querySelector("[data-tier]")?.getAttribute("data-tier")).toBe("High");
+    await screen.findByRole("heading", { name: "Marcus", level: 2 });
+    const marcus = rowOf("Marcus");
+    expect(marcus.querySelector("[data-tier]")?.getAttribute("data-tier")).toBe("High");
+    expect(within(marcus).getByText("Reason for Marcus")).toBeTruthy();
+    expect(within(marcus).getByText("84 months")).toBeTruthy();
+    const luis = rowOf("Luis");
+    expect(luis.querySelector("[data-tier]")?.getAttribute("data-tier")).toBe(
+      "Insufficient history",
+    );
+    expect(within(luis).getByText("10 months")).toBeTruthy();
+    expect(screen.getByText(/Showing 6 of 6 patients/)).toBeTruthy();
   });
 
-  it("[AC-030] shows Priya as Moderate or High", () => {
+  it("[AC-055] shows the server error when the list is refused", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiError({ message: "Clinicians only." }));
     renderIt();
-    const tier = rowOf("Priya").querySelector("[data-tier]")?.getAttribute("data-tier");
-    expect(["Moderate", "High"]).toContain(tier);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Clinicians only."));
   });
 
-  it("[AC-032] shows Luis as Insufficient history and never as Low", () => {
+  it("[AC-056] opens the case page when a patient is clicked", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk({ patients }));
     renderIt();
-    const chip = rowOf("Luis").querySelector("[data-tier]") as HTMLElement;
-    expect(chip.getAttribute("data-tier")).toBe("Insufficient history");
-    expect(within(rowOf("Luis")).queryByText("Low")).toBeNull();
-  });
-
-  it("[AC-034] styles Insufficient history differently from Low", () => {
-    renderIt();
-    const insufficient = rowOf("Luis").querySelector("[data-tier]") as HTMLElement;
-    const low = document.querySelector('[data-tier="Low"]') as HTMLElement;
-    expect(insufficient.textContent).not.toBe(low.textContent);
-    expect(insufficient.style.border).not.toBe(low.style.border);
-  });
-
-  it("[AC-031] shows each tier next to its reasons", () => {
-    renderIt();
-    const row = rowOf("Marcus");
-    expect(
-      within(row).getByText(/inflammatory pattern, HLA-B27 positive and uveitis/),
-    ).toBeTruthy();
-    expect(screen.getByText(/Every tier sits next to the reasons behind it/)).toBeTruthy();
+    await userEvent.click(await screen.findByRole("button", { name: "Open case for Marcus" }));
+    expect(await screen.findByText("case page")).toBeTruthy();
   });
 });

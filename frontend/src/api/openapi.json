@@ -73,6 +73,96 @@
         ]
       }
     },
+    "/clinician/patients": {
+      "get": {
+        "tags": [
+          "Clinician"
+        ],
+        "summary": "List Clinician Patients",
+        "description": "The six hero patients with tier or insufficient history, reason and months of history.",
+        "operationId": "list_clinician_patients_clinician_patients_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicianPatientListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          },
+          "403": {
+            "description": "Clinicians only."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/clinician/patients/{patient_id}/case": {
+      "get": {
+        "tags": [
+          "Clinician"
+        ],
+        "summary": "Get Case",
+        "description": "One-page case summary from the latest assessment. Decision support only.",
+        "operationId": "get_case_clinician_patients__patient_id__case_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          },
+          "403": {
+            "description": "Only clinicians can read the case."
+          },
+          "404": {
+            "description": "This patient does not exist."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/personas": {
       "get": {
         "tags": [
@@ -216,63 +306,6 @@
             "HTTPBearer": []
           }
         ]
-      }
-    },
-    "/clinician/patients/{patient_id}/case": {
-      "get": {
-        "tags": [
-          "Clinician"
-        ],
-        "summary": "Get Case",
-        "description": "One-page case summary from the latest assessment. Decision support only.",
-        "operationId": "get_case_clinician_patients__patient_id__case_get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "patient_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Patient Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseSummaryResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No one is signed in."
-          },
-          "403": {
-            "description": "Only clinicians can read the case."
-          },
-          "404": {
-            "description": "This patient does not exist."
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/health": {
@@ -436,6 +469,72 @@
         ],
         "title": "CaseTierBlock",
         "description": "The first block of the case page: the tier (or 'Insufficient history') and its one-line reason."
+      },
+      "ClinicianPatientItem": {
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "title": "Patientid"
+          },
+          "synthHeroId": {
+            "type": "string",
+            "title": "Synthheroid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "insufficientHistory": {
+            "type": "boolean",
+            "title": "Insufficienthistory"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "monthsOfHistory": {
+            "type": "integer",
+            "title": "Monthsofhistory"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patientId",
+          "synthHeroId",
+          "name",
+          "insufficientHistory",
+          "reason",
+          "monthsOfHistory"
+        ],
+        "title": "ClinicianPatientItem",
+        "description": "One hero patient in the clinician list: tier or insufficient history, reason, history."
+      },
+      "ClinicianPatientListResponse": {
+        "properties": {
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicianPatientItem"
+            },
+            "type": "array",
+            "title": "Patients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients"
+        ],
+        "title": "ClinicianPatientListResponse"
       },
       "ClinicianRole": {
         "properties": {

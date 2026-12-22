@@ -100,6 +100,22 @@ class PatientRiskListResponse(ApiModel):
     patients: list[PatientRiskItem]
 
 
+class ClinicianPatientItem(ApiModel):
+    """One hero patient in the clinician list: tier or insufficient history, reason, history."""
+
+    patient_id: str
+    synth_hero_id: str
+    name: str
+    tier: str | None = None
+    insufficient_history: bool
+    reason: str
+    months_of_history: int
+
+
+class ClinicianPatientListResponse(ApiModel):
+    patients: list[ClinicianPatientItem]
+
+
 class UserCreate(ApiModel):
     email: str
     role: str

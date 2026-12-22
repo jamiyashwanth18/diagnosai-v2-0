@@ -2,14 +2,61 @@
 
 from uuid import uuid4
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.assessment.rules import score
-from app.models import Assessment, ClaimLine, CriterionResult, Patient
+from app.assessment.needs import INSUFFICIENT
+from app.assessment.rules import MIN_HISTORY_DAYS, score
+from app.models import Assessment, ClaimLine, CriterionResult, DemoPersona, Patient
+from app.personas.loader import HEROES, load_personas
 from app.rules.service import build_facts
+from app.schemas import ClinicianPatientItem
 
 PACK = "risk_tier"
+
+
+def clinician_patient_list(db: Session) -> list[ClinicianPatientItem]:
+    """The hero patients with tier or insufficient history, a one-line reason and months of history."""
+    if db.scalar(select(func.count()).select_from(DemoPersona)) != len(HEROES):
+        load_personas(db)
+        db.commit()
+    rows = db.execute(
+        select(DemoPersona, Patient)
+        .join(Patient, Patient.persona_id == DemoPersona.persona_id)
+        .order_by(DemoPersona.persona_id)
+    ).all()
+    items = []
+    for persona, patient in rows:
+        assessment = db.scalars(
+            select(Assessment).where(Assessment.patient_id == patient.id, Assessment.pack == PACK)
+        ).first() or assess_risk_tier(db, patient.id)
+        dated = [e.when for e in build_facts(db, patient).evidence if e.when]
+        months = (max(dated) - min(dated)).days // 30 if dated else 0
+        insufficient = assessment.tier == INSUFFICIENT
+        if insufficient:
+            reason = (
+                f"Only {months} months of records are reachable; "
+                f"at least {MIN_HISTORY_DAYS // 30} are needed for a tier."
+            )
+        else:
+            met = db.scalars(
+                select(CriterionResult.label)
+                .where(CriterionResult.assessment_id == assessment.id, CriterionResult.met)
+                .order_by(CriterionResult.id)
+            ).all()
+            reason = "Signals: " + ", ".join(met[:3]) + "." if met else "No risk signals found."
+        items.append(
+            ClinicianPatientItem(
+                patient_id=patient.id,
+                synth_hero_id=persona.persona_id,
+                name=persona.name,
+                tier=None if insufficient else assessment.tier,
+                insufficient_history=insufficient,
+                reason=reason,
+                months_of_history=months,
+            )
+        )
+    return items
 
 
 def assess_risk_tier(db: Session, patient_id: str) -> Assessment:
