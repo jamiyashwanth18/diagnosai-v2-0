@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clinician/condition-packs/axspa/code-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Axspa Code Lists
+         * @description Read-only provisional ICD-10 and LOINC code lists, each labelled pending clinical review.
+         */
+        get: operations["get_axspa_code_lists_clinician_condition_packs_axspa_code_lists_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clinician/patients/{patient_id}/case": {
         parameters: {
             query?: never;
@@ -314,6 +334,48 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+        };
+        /**
+         * CodeListRead
+         * @description One ICD-10 or LOINC code list, labelled with its review status.
+         */
+        CodeListRead: {
+            /** Key */
+            key: string;
+            /**
+             * System
+             * @enum {string}
+             */
+            system: "ICD-10" | "LOINC";
+            /** Reviewstatus */
+            reviewStatus: string;
+            /**
+             * Codes
+             * @default []
+             */
+            codes: string[];
+            /**
+             * Textterms
+             * @default []
+             */
+            textTerms: string[];
+        };
+        /**
+         * CodeListsResponse
+         * @description The provisional code lists of a condition pack, read-only.
+         */
+        CodeListsResponse: {
+            /** Pack */
+            pack: string;
+            /** Version */
+            version: string;
+            /** Reviewstatus */
+            reviewStatus: string;
+            /**
+             * Codelists
+             * @default []
+             */
+            codeLists: components["schemas"]["CodeListRead"][];
         };
         /**
          * ConflictingLabelRead
@@ -641,6 +703,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClinicianPatientListResponse"];
+                };
+            };
+            /** @description No one is signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Clinicians only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_axspa_code_lists_clinician_condition_packs_axspa_code_lists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeListsResponse"];
                 };
             };
             /** @description No one is signed in. */

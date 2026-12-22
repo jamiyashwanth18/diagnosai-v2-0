@@ -1,8 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import type React from "react";
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
 import { clearSessionToken, getSessionToken } from "@/lib/api";
+import SyntheticNotice from "@/lib/synthetic-notice";
 import PersonaPicker from "@/screens/PersonaPicker";
 import Timeline from "@/screens/Timeline";
 import Patients from "@/screens/Patients";
@@ -14,6 +16,17 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     "block rounded-[var(--brand-radius)] px-3 py-2 text-sm font-medium transition-colors",
     isActive ? "bg-[var(--brand-hover)] text-[var(--brand-fg)]" : "text-[var(--brand-fg-muted)]",
   ].join(" ");
+
+// Clinician pages open only for a clinician persona; a patient persona is refused.
+function ClinicianOnly({ children }: { children: React.ReactNode }) {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  useEffect(() => {
+    api.GET("/sessions/current").then((res) => setAllowed(res.data?.role === "clinician"));
+  }, []);
+  if (allowed === null) return null;
+  if (!allowed) return <Navigate to="/persona-picker" replace state={{ refused: true }} />;
+  return <>{children}</>;
+}
 
 export default function App() {
   const location = useLocation();
@@ -62,16 +75,33 @@ export default function App() {
           </NavLink>
         </nav>
       </aside>
-      <main className="flex-1 overflow-auto">
-        <Routes>
-          <Route path="/persona-picker" element={<PersonaPicker />} />
-          <Route path="/timeline" element={<Timeline />} />
-          <Route path="/patients" element={<Patients />} />
-          <Route path="/case" element={<Case />} />
-          <Route path="/code-lists" element={<CodeLists />} />
-          <Route path="*" element={<Navigate to="/persona-picker" replace />} />
-        </Routes>
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <SyntheticNotice />
+        <main className="flex-1 overflow-auto">
+          <Routes>
+            <Route path="/persona-picker" element={<PersonaPicker />} />
+            <Route path="/timeline" element={<Timeline />} />
+            <Route
+              path="/patients"
+              element={
+                <ClinicianOnly>
+                  <Patients />
+                </ClinicianOnly>
+              }
+            />
+            <Route
+              path="/case"
+              element={
+                <ClinicianOnly>
+                  <Case />
+                </ClinicianOnly>
+              }
+            />
+            <Route path="/code-lists" element={<CodeLists />} />
+            <Route path="*" element={<Navigate to="/persona-picker" replace />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 }

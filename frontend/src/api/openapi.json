@@ -106,6 +106,39 @@
         ]
       }
     },
+    "/clinician/condition-packs/axspa/code-lists": {
+      "get": {
+        "tags": [
+          "Clinician"
+        ],
+        "summary": "Get Axspa Code Lists",
+        "description": "Read-only provisional ICD-10 and LOINC code lists, each labelled pending clinical review.",
+        "operationId": "get_axspa_code_lists_clinician_condition_packs_axspa_code_lists_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeListsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No one is signed in."
+          },
+          "403": {
+            "description": "Clinicians only."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/clinician/patients/{patient_id}/case": {
       "get": {
         "tags": [
@@ -654,6 +687,82 @@
         ],
         "title": "ClinicianRole",
         "description": "One clinician role the demo user can take."
+      },
+      "CodeListRead": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "system": {
+            "type": "string",
+            "enum": [
+              "ICD-10",
+              "LOINC"
+            ],
+            "title": "System"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "title": "Reviewstatus"
+          },
+          "codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Codes",
+            "default": []
+          },
+          "textTerms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Textterms",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "system",
+          "reviewStatus"
+        ],
+        "title": "CodeListRead",
+        "description": "One ICD-10 or LOINC code list, labelled with its review status."
+      },
+      "CodeListsResponse": {
+        "properties": {
+          "pack": {
+            "type": "string",
+            "title": "Pack"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "title": "Reviewstatus"
+          },
+          "codeLists": {
+            "items": {
+              "$ref": "#/components/schemas/CodeListRead"
+            },
+            "type": "array",
+            "title": "Codelists",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "pack",
+          "version",
+          "reviewStatus"
+        ],
+        "title": "CodeListsResponse",
+        "description": "The provisional code lists of a condition pack, read-only."
       },
       "ConflictingLabelRead": {
         "properties": {

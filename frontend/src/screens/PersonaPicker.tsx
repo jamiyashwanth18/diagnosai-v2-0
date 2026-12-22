@@ -1,6 +1,7 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
+import { useLocation } from "react-router-dom";
 
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
@@ -153,6 +154,7 @@ function PersonaCard({
 
 export default function Screen() {
   const navigate = useNavigate();
+  const refused = useLocation().state?.refused === true;
   const [loaded, setLoaded] = React.useState(false);
   const [selected, setSelected] = React.useState(null);
   const [recheck, setRecheck] = React.useState("idle");
@@ -261,6 +263,9 @@ export default function Screen() {
         </div>
 
         <main className="flex flex-col gap-10 px-6 pb-10">
+          {refused ? (
+            <p role="alert">Access refused. A patient persona cannot open a clinician page.</p>
+          ) : null}
           {startError ? <p role="alert">{startError}</p> : null}
           <section aria-labelledby="patients-h">
             <div className="mb-4 flex flex-col gap-1">

@@ -181,6 +181,30 @@ describe("Case summary", () => {
     expect(screen.queryByText(/biologic/i)).toBeNull();
   });
 
+  it("[AC-063] offers no button or link to order, schedule, bill or prescribe", async () => {
+    vi.mocked(api.GET).mockResolvedValue(
+      apiOk({ ...body("High"), topEvidence: [{ ...ev("MRI"), timelineItemId: "t9" }] }),
+    );
+    renderIt();
+    await screen.findByText(/Repeat CRP/);
+    const actions = [...screen.queryAllByRole("button"), ...screen.queryAllByRole("link")];
+    expect(actions.length).toBeGreaterThan(0);
+    for (const a of actions) {
+      expect(a.textContent).not.toMatch(/order|schedul|book|bill|prescrib/i);
+    }
+  });
+
+  it("[AC-064] words the output as decision support and never says the patient has axSpA", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    await screen.findByText(/Repeat CRP/);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Consider axSpA");
+    expect(text).toContain("Decision support only.");
+    expect(text).not.toMatch(/(patient|he|she|they) (has|have|is diagnosed with) axSpA/i);
+    expect(text).not.toMatch(/diagnosed with axSpA|has axSpA/i);
+  });
+
   it("[AC-040] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "Only clinicians can read the case." }, 403),

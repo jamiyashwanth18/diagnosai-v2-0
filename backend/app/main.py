@@ -19,6 +19,7 @@ from app import auth
 from app.database import DATABASE_URL, engine
 from app.routers import clinician, patients, personas, sessions
 from app.seed import seed_from_env
+from app.synthetic_guard import check_synthetic_only
 
 _ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
@@ -57,6 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     point `get_db` at a database of its own, and a deployment whose `DATABASE_URL` names a
     server that is not up fails where you can read the error, not while pytest collects.
     """
+    check_synthetic_only()
     prepare_database()
     seed_from_env()
     yield
