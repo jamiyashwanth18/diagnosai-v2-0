@@ -20,8 +20,8 @@ from app.fhir.validation import FhirValidationError, validate_bundle
 from app.models import DemoPersona, Patient
 
 HEROES = (
-    ("synth-hero-01", "Marcus"),
-    ("synth-hero-02", "Priya"),
+    ("synth-hero-01", "Maya Torres"),
+    ("synth-hero-02", "Daniel Okafor"),
     ("synth-hero-03", "Hannah"),
     ("synth-hero-04", "Maya"),
     ("synth-hero-05", "Luis"),
