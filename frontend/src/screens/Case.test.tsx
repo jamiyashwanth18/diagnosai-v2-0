@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
@@ -69,6 +69,23 @@ describe("Case summary", () => {
     expect((await screen.findAllByText("What we need")).length).toBeGreaterThan(0);
     expect(screen.getByText(/Patient intake with back pain onset/)).toBeTruthy();
     expect(screen.getByText(/Records from before March 2026/)).toBeTruthy();
+  });
+
+  it("[AC-038] cites uveitis among Maya's top evidence", async () => {
+    renderIt();
+    fireEvent.click(await screen.findByRole("button", { name: /Maya/ }));
+    const top = (await screen.findByText("Top evidence, ranked")).closest("section") as HTMLElement;
+    expect(within(top).getByText("Anterior uveitis, second episode")).toBeTruthy();
+    expect(within(top).getByText("Anterior uveitis, first episode")).toBeTruthy();
+  });
+
+  it("[AC-039] shows Maya's patient-reported stiffness with its own source label", async () => {
+    renderIt();
+    fireEvent.click(await screen.findByRole("button", { name: /Maya/ }));
+    const top = (await screen.findByText("Top evidence, ranked")).closest("section") as HTMLElement;
+    expect(within(top).getByText("Morning back stiffness for four years")).toBeTruthy();
+    expect(within(top).getAllByText("Pre-loaded intake answers").length).toBeGreaterThan(0);
+    expect(within(top).getAllByText("You told us").length).toBeGreaterThan(0);
   });
 
   it("[AC-027] shows the SPARTAN points total and the threshold of 3", async () => {
