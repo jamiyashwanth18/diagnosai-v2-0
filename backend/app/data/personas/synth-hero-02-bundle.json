@@ -49,20 +49,10 @@
     "code": {
      "text": "Fibromyalgia"
     },
-    "onsetDateTime": "2018-03-01"
-   }
-  },
-  {
-   "resource": {
-    "resourceType": "Condition",
-    "id": "c3",
-    "subject": {
-     "reference": "Patient/pt-2"
-    },
-    "code": {
-     "text": "Anxiety"
-    },
-    "onsetDateTime": "2019-03-01"
+    "onsetDateTime": "2022-10-21",
+    "asserter": {
+     "display": "Eastside Family Practice"
+    }
    }
   },
   {
@@ -76,7 +66,7 @@
     "code": {
      "text": "HLA-B27 negative"
     },
-    "effectiveDateTime": "2020-01-10"
+    "effectiveDateTime": "2022-10-14"
    }
   },
   {
@@ -90,7 +80,7 @@
     "code": {
      "text": "CRP normal"
     },
-    "effectiveDateTime": "2022-01-10"
+    "effectiveDateTime": "2022-10-14"
    }
   },
   {

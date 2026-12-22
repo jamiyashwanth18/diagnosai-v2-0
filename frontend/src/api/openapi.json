@@ -441,6 +441,14 @@
             "title": "Whatweneed",
             "default": []
           },
+          "summaryNotes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Summarynotes",
+            "default": []
+          },
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer"
@@ -566,21 +574,34 @@
             "type": "string",
             "title": "Label"
           },
-          "sources": {
-            "items": {
-              "$ref": "#/components/schemas/EvidenceItemRead"
-            },
-            "type": "array",
-            "title": "Sources",
-            "default": []
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
           }
         },
         "type": "object",
         "required": [
-          "label"
+          "label",
+          "source",
+          "explanation"
         ],
         "title": "ConflictingLabelRead",
-        "description": "Two records that name the same thing differently."
+        "description": "A label in the record that may not fit, with its date, source and why it may not fit."
       },
       "CriterionResultRead": {
         "properties": {

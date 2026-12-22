@@ -33,6 +33,46 @@ SIGNALS: tuple[tuple[str, str, int, tuple[str, ...]], ...] = (
 )
 
 
+# label, words in a record text, claim diagnosis-code prefixes, why it may not fit
+CONFLICTING: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
+    (
+        "Fibromyalgia",
+        "fibromyalgia",
+        ("M79.7",),
+        "Fibromyalgia may not fully explain the heel pain and the NSAID response: "
+        "heel pain (enthesitis) and a good response to NSAIDs point towards axSpA.",
+    ),
+    (
+        "Anxiety",
+        "anxiety",
+        ("F41",),
+        "Anxiety may not explain the inflammatory back pain, the heel pain or the "
+        "NSAID response. Judge whether it accounts for the symptoms.",
+    ),
+)
+
+LABS_NOTE = (
+    "A negative HLA-B27 and a normal CRP do not rule out axSpA: many people with axSpA have both."
+)
+
+
+def conflicting_label_for(text: str, code: str | None) -> tuple[str, str] | None:
+    """The (label, explanation) of a record text or claim code that may not fit, or None."""
+    low = text.lower()
+    for label, word, prefixes, why in CONFLICTING:
+        if word in low or (code and code.startswith(prefixes)):
+            return label, why
+    return None
+
+
+def summary_notes(evidence: tuple[Evidence, ...] | list[Evidence]) -> list[str]:
+    """Notes for the summary; the labs note needs a negative HLA-B27 and a normal CRP."""
+    live = [e.text.lower() for e in evidence if not e.negated]
+    hla = any("hla-b27" in t and "negative" in t for t in live)
+    crp = any("crp" in t and "normal" in t and "abnormal" not in t for t in live)
+    return [LABS_NOTE] if hla and crp else []
+
+
 @dataclass(frozen=True)
 class Reason:
     key: str

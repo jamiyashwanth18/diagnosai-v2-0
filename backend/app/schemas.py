@@ -139,10 +139,12 @@ class EvidenceItemRead(ApiModel):
 
 
 class ConflictingLabelRead(ApiModel):
-    """Two records that name the same thing differently."""
+    """A label in the record that may not fit, with its date, source and why it may not fit."""
 
     label: str
-    sources: list[EvidenceItemRead] = []
+    date: str | None = None
+    source: str
+    explanation: str
 
 
 class WorkupSuggestionRead(ApiModel):
@@ -176,4 +178,5 @@ class CaseSummaryResponse(ApiModel):
     alternative: str | None = None
     suggested_workup: list[WorkupSuggestionRead] = []
     what_we_need: list[str] = []
+    summary_notes: list[str] = []
     disclaimer: str

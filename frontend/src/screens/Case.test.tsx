@@ -18,7 +18,15 @@ const body = (tier: string) => ({
   topEvidence: [ev("HLA-B27 positive")],
   evidenceFor: [ev("Sacroiliitis on MRI")],
   evidenceAgainst: [ev("CRP normal")],
-  conflictingLabels: [{ label: "Back pain vs strain", sources: [ev("Primary care note")] }],
+  conflictingLabels: [
+    {
+      label: "Back pain vs strain",
+      date: "2024-05-01",
+      source: "Primary care note",
+      explanation: "A strain does not explain night pain.",
+    },
+  ],
+  summaryNotes: ["A negative HLA-B27 and a normal CRP do not rule out axSpA."],
   criteria: [{ criterionKey: "A1", label: "Back pain 3+ months", met: true, cited: [] }],
   suggestedWorkup: [{ text: "Repeat CRP", reason: "Check inflammation" }],
   whatWeNeed: [],
@@ -42,9 +50,23 @@ describe("Case summary", () => {
     expect(await screen.findByText(/HLA-B27 positive/)).toBeTruthy();
     expect(screen.getByText(/Sacroiliitis on MRI/)).toBeTruthy();
     expect(screen.getByText(/CRP normal/)).toBeTruthy();
-    expect(screen.getByText("Back pain vs strain")).toBeTruthy();
+    expect(screen.getByText(/Back pain vs strain/)).toBeTruthy();
     expect(screen.getByText(/Back pain 3\+ months: Met/)).toBeTruthy();
     expect(screen.getByText(/Repeat CRP/)).toBeTruthy();
+  });
+
+  it("[AC-047] lists each conflicting label with date, source and explanation", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    expect(await screen.findByText(/Back pain vs strain \(2024-05-01\)/)).toBeTruthy();
+    expect(screen.getByText("Source: Primary care note")).toBeTruthy();
+    expect(screen.getByText("A strain does not explain night pain.")).toBeTruthy();
+  });
+
+  it("[AC-049] states negative HLA-B27 and normal CRP do not rule out axSpA", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    expect(await screen.findByText(/do not rule out axSpA/)).toBeTruthy();
   });
 
   it("[AC-040] shows Insufficient history as the tier", async () => {

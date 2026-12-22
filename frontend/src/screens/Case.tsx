@@ -134,13 +134,26 @@ export default function Screen() {
               <p>None recorded.</p>
             ) : (
               data.conflictingLabels.map((c, i) => (
-                <div key={i}>
-                  <p>{c.label}</p>
-                  <EvidenceList items={c.sources} />
+                <div key={i} className="mt-2">
+                  <p className="font-medium">
+                    {c.label}
+                    {c.date ? ` (${c.date})` : ""}
+                  </p>
+                  <p>Source: {c.source}</p>
+                  <p>{c.explanation}</p>
                 </div>
               ))
             )}
           </Section>
+          {data.summaryNotes.length > 0 ? (
+            <Section title="Summary">
+              <ul className="list-disc pl-5">
+                {data.summaryNotes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
           <Section title="Criteria met or missing">
             <ul className="list-disc pl-5">
               {data.criteria.map((c) => (

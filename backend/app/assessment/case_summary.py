@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.assessment.needs import INSUFFICIENT, what_we_need
+from app.assessment.rules import conflicting_label_for, summary_notes
 from app.assessment.service import PACK, assess_risk_tier
 from app.engine.assessment import assess_with_counter_evidence
 from app.evidence.rules import top_evidence
@@ -13,15 +14,17 @@ from app.evidence.service import split_case_evidence
 from app.evidence.sources import source_label
 from app.models import (
     Assessment,
+    ClaimLine,
     CriterionResult,
     DemoPersona,
     ExtractedFinding,
+    FhirResource,
     Patient,
     TimelineItem,
 )
 from app.personas.loader import load_personas
 from app.rules.pack import Evidence
-from app.rules.service import build_facts
+from app.rules.service import _coding, build_facts
 from app.schemas import (
     CaseSummaryResponse,
     CaseTierBlock,
@@ -140,6 +143,41 @@ def _results(db: Session, assessment: Assessment) -> list[CriterionResult]:
     )
 
 
+def _conflicting_labels(db: Session, pid: str) -> list[ConflictingLabelRead]:
+    """Each label that may not fit, once: from a clinic record first, else from a claim."""
+    found: dict[str, ConflictingLabelRead] = {}
+    records = db.scalars(
+        select(FhirResource)
+        .where(FhirResource.patient_id == pid, FhirResource.resource_type == "Condition")
+        .order_by(FhirResource.effective_date, FhirResource.id)
+    ).all()
+    for r in records:
+        hit = conflicting_label_for(_coding(r.raw)[1], None)
+        if hit and hit[0] not in found:
+            who = (r.raw.get("asserter") or {}).get("display")
+            found[hit[0]] = ConflictingLabelRead(
+                label=hit[0],
+                date=r.effective_date.isoformat() if r.effective_date else None,
+                source=f"Clinic record at {who}" if who else "Clinic record",
+                explanation=hit[1],
+            )
+    claims = db.scalars(
+        select(ClaimLine)
+        .where(ClaimLine.patient_id == pid)
+        .order_by(ClaimLine.service_date, ClaimLine.id)
+    ).all()
+    for c in claims:
+        hit = conflicting_label_for("", c.diagnosis_code)
+        if hit and hit[0] not in found:
+            found[hit[0]] = ConflictingLabelRead(
+                label=hit[0],
+                date=c.service_date.isoformat(),
+                source="Insurance claim",
+                explanation=hit[1],
+            )
+    return sorted(found.values(), key=lambda x: (x.date or "", x.label))
+
+
 def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     """Raises LookupError for an unknown patient. Missing assessments are run first."""
     patient = _lookup_patient(db, patient_id)
@@ -208,24 +246,7 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
 
     evidence_for, against, none_against = split_case_evidence(evidence_for, against)
 
-    findings = db.scalars(
-        select(ExtractedFinding)
-        .where(ExtractedFinding.patient_id == pid)
-        .order_by(ExtractedFinding.id)
-    ).all()
-    conflicting = []
-    for code in sorted({f.code for f in findings}):
-        group = [f for f in findings if f.code == code]
-        if {f.negated for f in group} == {True, False}:
-            conflicting.append(
-                ConflictingLabelRead(
-                    label=group[0].label,
-                    sources=[
-                        _item(db, f"extracted_finding:{f.id}", f.label, f.snippet, None)
-                        for f in group
-                    ],
-                )
-            )
+    conflicting = _conflicting_labels(db, pid)
 
     workup = [
         WorkupSuggestionRead(
@@ -262,5 +283,6 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
         alternative=axspa.alternative,
         suggested_workup=workup,
         what_we_need=what_we_need(tier),
+        summary_notes=summary_notes(facts.evidence),
         disclaimer=DISCLAIMER,
     )

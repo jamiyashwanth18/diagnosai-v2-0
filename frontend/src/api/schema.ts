@@ -242,6 +242,11 @@ export interface components {
              * @default []
              */
             whatWeNeed: string[];
+            /**
+             * Summarynotes
+             * @default []
+             */
+            summaryNotes: string[];
             /** Disclaimer */
             disclaimer: string;
         };
@@ -292,16 +297,17 @@ export interface components {
         };
         /**
          * ConflictingLabelRead
-         * @description Two records that name the same thing differently.
+         * @description A label in the record that may not fit, with its date, source and why it may not fit.
          */
         ConflictingLabelRead: {
             /** Label */
             label: string;
-            /**
-             * Sources
-             * @default []
-             */
-            sources: components["schemas"]["EvidenceItemRead"][];
+            /** Date */
+            date?: string | null;
+            /** Source */
+            source: string;
+            /** Explanation */
+            explanation: string;
         };
         /** CriterionResultRead */
         CriterionResultRead: {
