@@ -8,7 +8,8 @@
 | POST | /auth/login | login | `backend/app/auth.py:172` | — |
 | GET | /auth/me | me | `backend/app/auth.py:180` | — |
 | GET | /health | health | `backend/app/main.py:90` | Liveness probe, and the only route here that is not a stub. |
-| GET | /personas | list_personas | `backend/app/routers/personas.py:19` | Six hero patients with availability, and the two clinician roles. |
+| GET | /patients/risk | list_patient_risk | `backend/app/routers/personas.py:50` | — |
+| GET | /personas | list_personas | `backend/app/routers/personas.py:29` | Six hero patients with availability, and the two clinician roles. |
 | POST | /sessions | create_session | `backend/app/routers/sessions.py:32` | Start a session from a persona. 400: unknown or unavailable persona. |
 | DELETE | /sessions/current | end_session | `backend/app/routers/sessions.py:89` | — |
 | GET | /sessions/current | current_session | `backend/app/routers/sessions.py:73` | — |
@@ -25,9 +26,10 @@
 **Code only:**
 
 - GET /auth/me
+- GET /patients/risk
 - POST /auth/login
 <!-- sdlc:auto:end drift -->
 
 <!-- sdlc:auto:start source -->
-Generated from commit `dda4538`
+Generated from commit `dbefa16`
 <!-- sdlc:auto:end source -->
