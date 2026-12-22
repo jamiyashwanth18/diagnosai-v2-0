@@ -3,6 +3,17 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## 77b8880463c4 — 2026-12-22
+
+**Commit:** `77b8880`
+
+**Delivered:**
+- US-022: Synthetic data only
+- US-023: US-only posture
+- US-024: Clinical codes marked as provisional
+- US-025: No ordering, scheduling, billing or diagnosis
+- US-026: Demo access stays within the persona picker
+
 ## a36cf547ce65 — 2026-12-22
 
 **Commit:** `a36cf54`
