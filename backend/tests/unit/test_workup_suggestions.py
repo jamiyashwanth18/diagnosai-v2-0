@@ -39,5 +39,4 @@ def test_ac053_wording_is_a_suggestion_without_actions():
 def test_ac054_hannah_gets_imaging_review_and_no_biologics():
     texts = " ".join(i.text for i in build_workup(HANNAH, "Moderate"))
     assert "rheumatology review of the imaging" in texts
-    assert "unchanged" in texts
     assert not BANNED.search(texts)

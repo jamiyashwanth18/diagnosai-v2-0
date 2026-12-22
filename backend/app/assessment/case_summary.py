@@ -113,7 +113,7 @@ def _tier_and_reason(tier: str, criteria: list[CriterionResult], alternative: st
     met = [c.label for c in criteria if c.met]
     if not met:
         return tier, "No strong axial spondyloarthritis signals were found in the records."
-    return tier, "Signals found: " + "; ".join(met[:3]) + "."
+    return tier, "Consider axSpA because of: " + "; ".join(met[:3]) + "."
 
 
 def _find_patient(db: Session, patient_id: str) -> Patient | None:

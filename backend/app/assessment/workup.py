@@ -59,13 +59,6 @@ def build_workup(items: list[EvidenceItemRead], tier: str) -> list[WorkupSuggest
                 evidence=imaging,
             )
         )
-        out.append(
-            WorkupSuggestionRead(
-                text="Consider keeping current treatment unchanged until the imaging is reviewed.",
-                reason="The suggested step is a review of the imaging, not a change of care.",
-                evidence=imaging,
-            )
-        )
     elif back:
         out.append(
             WorkupSuggestionRead(
