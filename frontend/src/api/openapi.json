@@ -617,6 +617,16 @@
             "type": "boolean",
             "title": "Met"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "met",
+              "not_met",
+              "missing_data"
+            ],
+            "title": "Status",
+            "default": "missing_data"
+          },
           "points": {
             "anyOf": [
               {

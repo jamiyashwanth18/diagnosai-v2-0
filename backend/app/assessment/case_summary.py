@@ -5,6 +5,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.assessment.criteria import criterion_status
 from app.assessment.needs import INSUFFICIENT, what_we_need
 from app.assessment.rules import conflicting_label_for, summary_notes
 from app.assessment.service import PACK, assess_risk_tier
@@ -191,6 +192,7 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     axspa_rows = _results(db, axspa)
     tier, reason = _tier_and_reason(risk.tier, risk_rows, axspa.alternative)
 
+    facts = build_facts(db, patient)
     criteria = []
     for row in risk_rows + axspa_rows:
         cited = [{**c, "timelineItemId": _timeline_id(db, c.get("source", ""))} for c in row.cited]
@@ -199,12 +201,12 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
                 criterion_key=row.criterion_key,
                 label=row.label,
                 met=row.met,
+                status=criterion_status(row.criterion_key, row.met, facts),
                 points=row.points,
                 cited=cited,
             )
         )
 
-    facts = build_facts(db, patient)
     by_source = {e.source: e for e in facts.evidence}
     ordered: list[EvidenceItemRead] = []
     seen: set[str] = set()

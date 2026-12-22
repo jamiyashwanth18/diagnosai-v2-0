@@ -6,6 +6,7 @@ so its JSON uses camelCase names (app/api_model.py).
 """
 
 from datetime import datetime
+from typing import Literal
 
 from app.api_model import ApiModel
 
@@ -69,6 +70,7 @@ class CriterionResultRead(ApiModel):
     criterion_key: str
     label: str
     met: bool
+    status: Literal["met", "not_met", "missing_data"] = "missing_data"
     points: int | None = None
     cited: list[dict]
 

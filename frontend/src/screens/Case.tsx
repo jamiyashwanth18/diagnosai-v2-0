@@ -8,6 +8,12 @@ import { useNavigate } from "@/lib/navigate";
 type CaseData = components["schemas"]["CaseSummaryResponse"];
 type Evidence = components["schemas"]["EvidenceItemRead"];
 
+type Criterion = CaseData["criteria"][number] & {
+  status?: "met" | "not_met" | "missing_data";
+};
+
+const STATUS_TEXT = { met: "Met", not_met: "Not met", missing_data: "Missing data" } as const;
+
 const DEFAULT_PATIENT = "synth-hero-01";
 
 function EvidenceList({ items }: { items: Evidence[] }) {
@@ -156,11 +162,30 @@ export default function Screen() {
           ) : null}
           <Section title="Criteria met or missing">
             <ul className="list-disc pl-5">
-              {data.criteria.map((c) => (
-                <li key={c.criterionKey}>
-                  {c.label}: {c.met ? "Met" : "Not met"}
-                </li>
-              ))}
+              {data.criteria.map((criterion) => {
+                const c = criterion as Criterion;
+                const status = c.status ?? (c.met ? "met" : "not_met");
+                return (
+                  <li key={c.criterionKey} data-status={status}>
+                    {c.label}: {STATUS_TEXT[status]}
+                    {status === "met"
+                      ? c.cited.map((s, i) => {
+                          const id = (s.timelineItemId ?? s.timeline_item_id) as string | undefined;
+                          const name = String(s.label ?? s.source ?? "Source");
+                          return (
+                            <a
+                              key={i}
+                              className="ml-2 underline"
+                              href={id ? `/timeline?item=${encodeURIComponent(id)}` : "/timeline"}
+                            >
+                              Source: {name}
+                            </a>
+                          );
+                        })
+                      : null}
+                  </li>
+                );
+              })}
             </ul>
             {data.spartanPoints != null ? (
               <p>

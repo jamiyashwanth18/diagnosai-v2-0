@@ -317,6 +317,12 @@ export interface components {
             label: string;
             /** Met */
             met: boolean;
+            /**
+             * Status
+             * @default missing_data
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "missing_data";
             /** Points */
             points?: number | null;
             /** Cited */

@@ -27,7 +27,17 @@ const body = (tier: string) => ({
     },
   ],
   summaryNotes: ["A negative HLA-B27 and a normal CRP do not rule out axSpA."],
-  criteria: [{ criterionKey: "A1", label: "Back pain 3+ months", met: true, cited: [] }],
+  criteria: [
+    {
+      criterionKey: "A1",
+      label: "Back pain 3+ months",
+      met: true,
+      status: "met",
+      cited: [{ label: "PCP note", timelineItemId: "t1" }],
+    },
+    { criterionKey: "A2", label: "Age under 45", met: false, status: "not_met", cited: [] },
+    { criterionKey: "A3", label: "HLA-B27", met: false, status: "missing_data", cited: [] },
+  ],
   suggestedWorkup: [{ text: "Repeat CRP", reason: "Check inflammation" }],
   whatWeNeed: [],
   disclaimer: "Decision support only.",
@@ -67,6 +77,21 @@ describe("Case summary", () => {
     vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
     renderIt();
     expect(await screen.findByText(/do not rule out axSpA/)).toBeTruthy();
+  });
+
+  it("[AC-050] marks met with a source link and not met plainly", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    const link = await screen.findByRole("link", { name: /PCP note/ });
+    expect(link.getAttribute("href")).toBe("/timeline?item=t1");
+    expect(screen.getByText(/Age under 45: Not met/)).toBeTruthy();
+  });
+
+  it("[AC-051] marks unreachable data as missing data, not not met", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    expect(await screen.findByText(/HLA-B27: Missing data/)).toBeTruthy();
+    expect(screen.queryByText(/HLA-B27: Not met/)).toBeNull();
   });
 
   it("[AC-040] shows Insufficient history as the tier", async () => {
