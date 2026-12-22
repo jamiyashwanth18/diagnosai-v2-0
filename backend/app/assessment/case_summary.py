@@ -244,6 +244,15 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
     evidence_for += [
         _from_evidence(db, e) for e in facts.evidence if e.kind == "finding" and not e.negated
     ]
+    against_sources = {c.get("source") for c in (axspa.counter_evidence or [])}
+    evidence_for += [
+        _from_evidence(db, e)
+        for e in facts.evidence
+        if e.kind in ("condition", "observation")
+        and e.text
+        and not e.negated
+        and e.source not in against_sources
+    ]
     against = [_from_cited(db, c) for c in (axspa.counter_evidence or [])]
     against += [_from_evidence(db, e) for e in facts.evidence if e.negated]
 

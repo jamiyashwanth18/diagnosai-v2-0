@@ -1,0 +1,12 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {"resource": {"resourceType": "Patient", "id": "pt-e1", "name": [{"given": ["Kofi"], "family": "Mensah"}], "gender": "male", "birthDate": "1994-06-01"}},
+  {"resource": {"resourceType": "Condition", "id": "e1-bp", "subject": {"reference": "Patient/pt-e1"}, "code": {"text": "Back pain"}, "onsetDateTime": "2023-03-05"}},
+  {"resource": {"resourceType": "Condition", "id": "e1-ibp", "subject": {"reference": "Patient/pt-e1"}, "code": {"text": "Inflammatory back pain"}, "onsetDateTime": "2024-01-10"}},
+  {"resource": {"resourceType": "Observation", "id": "e1-hla", "status": "final", "subject": {"reference": "Patient/pt-e1"}, "code": {"text": "HLA-B27 positive"}, "effectiveDateTime": "2024-01-12"}},
+  {"resource": {"resourceType": "Observation", "id": "e1-crp", "status": "final", "subject": {"reference": "Patient/pt-e1"}, "code": {"text": "C-reactive protein (CRP) 24 mg/L, raised"}, "effectiveDateTime": "2024-01-12"}},
+  {"resource": {"resourceType": "DiagnosticReport", "id": "rpt-synth-evid-01-mri-2024-01-20", "status": "final", "code": {"text": "MRI of the sacroiliac joints"}, "effectiveDateTime": "2024-01-20", "conclusion": "Bone marrow edema on both the iliac and sacral sides of the sacroiliac joints."}}
+ ]
+}
