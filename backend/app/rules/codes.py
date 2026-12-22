@@ -1,14 +1,12 @@
 """Loader for the clinical code lists. The lists live in a data file, not in logic."""
 
 import json
-from functools import lru_cache
 from pathlib import Path
 
 CODES_DIR = Path(__file__).resolve().parent.parent / "data" / "codes"
 PENDING_LABEL = "pending clinical review"
 
 
-@lru_cache
 def load_codes(condition: str = "axspa") -> dict:
     data = json.loads((CODES_DIR / f"{condition}_codes.json").read_text(encoding="utf-8"))
     for name, code_list in data["code_lists"].items():

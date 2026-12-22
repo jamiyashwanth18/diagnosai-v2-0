@@ -1,7 +1,20 @@
 {
   "condition": "axspa",
+  "version": "0.1.0-provisional",
   "review_status": "pending clinical review",
   "code_lists": {
+    "axspa_diagnosis_icd10": {
+      "system": "ICD-10",
+      "review_status": "pending clinical review",
+      "codes": ["M45", "M46.1", "H20.0"],
+      "text_terms": []
+    },
+    "crp_loinc": {
+      "system": "LOINC",
+      "review_status": "pending clinical review",
+      "codes": ["1988-5"],
+      "text_terms": []
+    },
     "back_pain_icd10": {
       "system": "ICD-10",
       "review_status": "pending clinical review",

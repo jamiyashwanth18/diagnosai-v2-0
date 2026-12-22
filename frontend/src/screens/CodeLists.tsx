@@ -6,107 +6,9 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
 
 const { Input, Label, Table, THead, TBody, TR, TH, TD, Tabs, Empty } = UI;
-
-const LISTS = [
-  {
-    id: "back",
-    system: "ICD-10",
-    name: "Back pain and spine",
-    family: "M54.5x, M45.x, M46.1x",
-    feeds: "ASAS referral criterion: chronic back pain of 3+ months before age 45",
-    edited: "2026-12-14",
-    codes: [
-      { code: "M54.50", desc: "Low back pain, unspecified", used: "Chronic back pain" },
-      { code: "M54.51", desc: "Vertebrogenic low back pain", used: "Chronic back pain" },
-      { code: "M54.59", desc: "Other low back pain", used: "Chronic back pain" },
-      {
-        code: "M45.9",
-        desc: "Ankylosing spondylitis of unspecified sites",
-        used: "Prior axSpA label",
-      },
-      { code: "M46.1", desc: "Sacroiliitis, not elsewhere classified", used: "Sacroiliitis flag" },
-    ],
-  },
-  {
-    id: "eye",
-    system: "ICD-10",
-    name: "Eye inflammation",
-    family: "H20.0x",
-    feeds: "SPARTAN points and top evidence: uveitis episodes",
-    edited: "2026-12-14",
-    codes: [
-      {
-        code: "H20.00",
-        desc: "Unspecified acute and subacute iridocyclitis",
-        used: "Uveitis episode",
-      },
-      { code: "H20.01", desc: "Primary iridocyclitis", used: "Uveitis episode" },
-      { code: "H20.02", desc: "Recurrent acute iridocyclitis", used: "Recurrent uveitis" },
-    ],
-  },
-  {
-    id: "assoc",
-    system: "ICD-10",
-    name: "Associated conditions",
-    family: "L40.x, K50.x, K51.x",
-    feeds: "SPARTAN points: psoriasis and inflammatory bowel disease",
-    edited: "2026-12-09",
-    codes: [
-      { code: "L40.0", desc: "Psoriasis vulgaris", used: "Psoriasis" },
-      { code: "L40.50", desc: "Arthropathic psoriasis, unspecified", used: "Psoriasis" },
-      {
-        code: "K50.90",
-        desc: "Crohn's disease, unspecified, without complications",
-        used: "Inflammatory bowel disease",
-      },
-      {
-        code: "K51.90",
-        desc: "Ulcerative colitis, unspecified, without complications",
-        used: "Inflammatory bowel disease",
-      },
-    ],
-  },
-  {
-    id: "lookalike",
-    system: "ICD-10",
-    name: "Labels that may not fit",
-    family: "M79.7, F41.9, M85.3",
-    feeds: "Conflicting labels and look-alike counter-evidence",
-    edited: "2026-12-09",
-    codes: [
-      { code: "M79.7", desc: "Fibromyalgia", used: "Conflicting label" },
-      { code: "F41.9", desc: "Anxiety disorder, unspecified", used: "Conflicting label" },
-      { code: "M85.3", desc: "Osteitis condensans", used: "Look-alike pattern" },
-    ],
-  },
-  {
-    id: "labs",
-    system: "LOINC",
-    name: "Lab tests",
-    family: "1988-5, 4537-7, 26036-4",
-    feeds: "Evidence for and against: inflammation markers and HLA-B27",
-    edited: "2026-12-02",
-    codes: [
-      {
-        code: "1988-5",
-        desc: "C reactive protein [Mass/volume] in Serum or Plasma",
-        used: "CRP result",
-      },
-      {
-        code: "4537-7",
-        desc: "Erythrocyte sedimentation rate by Westergren method",
-        used: "ESR result",
-      },
-      {
-        code: "26036-4",
-        desc: "HLA-B27 antigen. Test name to be matched in review",
-        used: "HLA-B27 result",
-      },
-    ],
-  },
-];
 
 const TABS = [
   { key: "all", label: "All lists" },
@@ -118,11 +20,47 @@ export default function Screen() {
   const navigate = useNavigate();
   const [tab, setTab] = React.useState("all");
   const [query, setQuery] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   const [copied, setCopied] = React.useState(null);
+  const [lists, setLists] = React.useState([]);
+  const [error, setError] = React.useState(null);
+  const [attempt, setAttempt] = React.useState(0);
 
   const timer = React.useRef(null);
   React.useEffect(() => () => clearTimeout(timer.current), []);
+
+  React.useEffect(() => {
+    let live = true;
+    const failed = "The code lists could not be loaded.";
+    setLoading(true);
+    setError(null);
+    api
+      .GET("/clinician/condition-packs/axspa/code-lists")
+      .then((res) => {
+        if (!live) return;
+        if (res.data) setLists(res.data.codeLists);
+        else setError(typeof res.error?.detail === "string" ? res.error.detail : failed);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (live) {
+          setError(failed);
+          setLoading(false);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  const LISTS = lists.map((l) => ({
+    id: l.key,
+    system: l.system,
+    name: l.key,
+    reviewStatus: l.reviewStatus,
+    terms: l.textTerms,
+    codes: l.codes.map((code) => ({ code })),
+  }));
 
   const hairline = "color-mix(in srgb, var(--brand-fg) 18%, transparent)";
   const q = query.trim().toLowerCase();
@@ -130,21 +68,14 @@ export default function Screen() {
   const visible = LISTS.filter((l) => tab === "all" || l.system === tab)
     .map((l) => ({
       ...l,
-      codes: l.codes.filter(
-        (c) =>
-          !q || (c.code + " " + c.desc + " " + c.used + " " + l.name).toLowerCase().includes(q),
-      ),
+      codes: l.codes.filter((c) => !q || (c.code + " " + l.name).toLowerCase().includes(q)),
     }))
     .filter((l) => l.codes.length > 0);
 
   const total = visible.reduce((n, l) => n + l.codes.length, 0);
   const allCodes = LISTS.reduce((n, l) => n + l.codes.length, 0);
 
-  const reload = () => {
-    setLoading(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setLoading(false), 900);
-  };
+  const reload = () => setAttempt((n) => n + 1);
 
   const copyList = (l) => {
     const text = l.codes.map((c) => c.code).join(", ");
@@ -350,7 +281,9 @@ export default function Screen() {
               </div>
             ))}
 
-          {!loading && visible.length === 0 && (
+          {!loading && error && <p role="alert">{error}</p>}
+
+          {!loading && !error && visible.length === 0 && (
             <div
               className="flex flex-col items-center gap-4 p-10 text-center"
               style={{ border: "1px solid " + hairline, borderRadius: brand.radius }}
@@ -401,7 +334,7 @@ export default function Screen() {
                       }}
                     >
                       <Icons.Clock size={14} aria-hidden="true" />
-                      Pending clinical review
+                      {l.reviewStatus}
                     </span>
                   </div>
                   <h2
@@ -410,7 +343,11 @@ export default function Screen() {
                   >
                     {l.name}
                   </h2>
-                  <p style={{ color: "var(--brand-fg-muted)" }}>{l.feeds}</p>
+                  {l.terms.length > 0 && (
+                    <p style={{ color: "var(--brand-fg-muted)" }}>
+                      Text terms: {l.terms.join(", ")}
+                    </p>
+                  )}
                 </header>
 
                 <div className="overflow-x-auto">
@@ -427,19 +364,6 @@ export default function Screen() {
                         >
                           Code
                         </TH>
-                        <TH style={{ fontSize: 13, textAlign: "left", padding: "8px 16px" }}>
-                          Description
-                        </TH>
-                        <TH
-                          style={{
-                            fontSize: 13,
-                            textAlign: "left",
-                            padding: "8px 0 8px 16px",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          Rule signal
-                        </TH>
                       </TR>
                     </THead>
                     <TBody>
@@ -454,16 +378,6 @@ export default function Screen() {
                           >
                             {c.code}
                           </TD>
-                          <TD style={{ padding: "12px 16px", minWidth: 220 }}>{c.desc}</TD>
-                          <TD
-                            style={{
-                              padding: "12px 0 12px 16px",
-                              color: "var(--brand-fg-muted)",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {c.used}
-                          </TD>
                         </TR>
                       ))}
                     </TBody>
@@ -475,7 +389,7 @@ export default function Screen() {
                     style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}
                     className="tabular-nums"
                   >
-                    Family {l.family}. Last changed {l.edited}.
+                    {l.codes.length} codes.
                   </p>
                   <button
                     type="button"

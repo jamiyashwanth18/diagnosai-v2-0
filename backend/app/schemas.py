@@ -181,6 +181,25 @@ class WorkupSuggestionRead(ApiModel):
     evidence: list[EvidenceItemRead] = []
 
 
+class CodeListRead(ApiModel):
+    """One ICD-10 or LOINC code list, labelled with its review status."""
+
+    key: str
+    system: Literal["ICD-10", "LOINC"]
+    review_status: str
+    codes: list[str] = []
+    text_terms: list[str] = []
+
+
+class CodeListsResponse(ApiModel):
+    """The provisional code lists of a condition pack, read-only."""
+
+    pack: str
+    version: str
+    review_status: str
+    code_lists: list[CodeListRead] = []
+
+
 class CaseTierBlock(ApiModel):
     """The first block of the case page: the tier (or 'Insufficient history') and its one-line reason."""
 
