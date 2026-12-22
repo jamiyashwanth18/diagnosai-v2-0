@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import React from "react";
 
 import * as UI from "@/lib/ui";
@@ -7,7 +7,6 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Input, Label, Table, THead, TBody, TR, TH, TD, Tabs, Empty } = UI;
 
 const LISTS = [
@@ -22,7 +21,11 @@ const LISTS = [
       { code: "M54.50", desc: "Low back pain, unspecified", used: "Chronic back pain" },
       { code: "M54.51", desc: "Vertebrogenic low back pain", used: "Chronic back pain" },
       { code: "M54.59", desc: "Other low back pain", used: "Chronic back pain" },
-      { code: "M45.9", desc: "Ankylosing spondylitis of unspecified sites", used: "Prior axSpA label" },
+      {
+        code: "M45.9",
+        desc: "Ankylosing spondylitis of unspecified sites",
+        used: "Prior axSpA label",
+      },
       { code: "M46.1", desc: "Sacroiliitis, not elsewhere classified", used: "Sacroiliitis flag" },
     ],
   },
@@ -34,7 +37,11 @@ const LISTS = [
     feeds: "SPARTAN points and top evidence: uveitis episodes",
     edited: "2026-12-14",
     codes: [
-      { code: "H20.00", desc: "Unspecified acute and subacute iridocyclitis", used: "Uveitis episode" },
+      {
+        code: "H20.00",
+        desc: "Unspecified acute and subacute iridocyclitis",
+        used: "Uveitis episode",
+      },
       { code: "H20.01", desc: "Primary iridocyclitis", used: "Uveitis episode" },
       { code: "H20.02", desc: "Recurrent acute iridocyclitis", used: "Recurrent uveitis" },
     ],
@@ -49,8 +56,16 @@ const LISTS = [
     codes: [
       { code: "L40.0", desc: "Psoriasis vulgaris", used: "Psoriasis" },
       { code: "L40.50", desc: "Arthropathic psoriasis, unspecified", used: "Psoriasis" },
-      { code: "K50.90", desc: "Crohn's disease, unspecified, without complications", used: "Inflammatory bowel disease" },
-      { code: "K51.90", desc: "Ulcerative colitis, unspecified, without complications", used: "Inflammatory bowel disease" },
+      {
+        code: "K50.90",
+        desc: "Crohn's disease, unspecified, without complications",
+        used: "Inflammatory bowel disease",
+      },
+      {
+        code: "K51.90",
+        desc: "Ulcerative colitis, unspecified, without complications",
+        used: "Inflammatory bowel disease",
+      },
     ],
   },
   {
@@ -74,9 +89,21 @@ const LISTS = [
     feeds: "Evidence for and against: inflammation markers and HLA-B27",
     edited: "2026-12-02",
     codes: [
-      { code: "1988-5", desc: "C reactive protein [Mass/volume] in Serum or Plasma", used: "CRP result" },
-      { code: "4537-7", desc: "Erythrocyte sedimentation rate by Westergren method", used: "ESR result" },
-      { code: "26036-4", desc: "HLA-B27 antigen. Test name to be matched in review", used: "HLA-B27 result" },
+      {
+        code: "1988-5",
+        desc: "C reactive protein [Mass/volume] in Serum or Plasma",
+        used: "CRP result",
+      },
+      {
+        code: "4537-7",
+        desc: "Erythrocyte sedimentation rate by Westergren method",
+        used: "ESR result",
+      },
+      {
+        code: "26036-4",
+        desc: "HLA-B27 antigen. Test name to be matched in review",
+        used: "HLA-B27 result",
+      },
     ],
   },
 ];
@@ -105,8 +132,7 @@ export default function Screen() {
       ...l,
       codes: l.codes.filter(
         (c) =>
-          !q ||
-          (c.code + " " + c.desc + " " + c.used + " " + l.name).toLowerCase().includes(q)
+          !q || (c.code + " " + c.desc + " " + c.used + " " + l.name).toLowerCase().includes(q),
       ),
     }))
     .filter((l) => l.codes.length > 0);
@@ -124,7 +150,9 @@ export default function Screen() {
     const text = l.codes.map((c) => c.code).join(", ");
     try {
       if (navigator.clipboard) navigator.clipboard.writeText(text);
-    } catch (e) {}
+    } catch {
+      // Clipboard unavailable: the copied note still shows.
+    }
     setCopied(l.id);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(null), 1800);
@@ -141,7 +169,13 @@ export default function Screen() {
   return (
     <div
       className="mx-auto w-full"
-      style={{ maxWidth: 1440, fontFamily: brand.fontBody, color: "var(--brand-fg)", fontSize: 15, lineHeight: 1.5 }}
+      style={{
+        maxWidth: 1440,
+        fontFamily: brand.fontBody,
+        color: "var(--brand-fg)",
+        fontSize: 15,
+        lineHeight: 1.5,
+      }}
     >
       <style>{`
         .cl-focus:focus-visible, .cl-focus input:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
@@ -171,8 +205,9 @@ export default function Screen() {
                 axSpA code lists
               </h1>
               <p style={{ color: "var(--brand-fg-muted)" }}>
-                The ICD-10 and LOINC codes the rules read to find back pain, eye inflammation, associated
-                conditions and lab results. Every list is a starting point and has not been reviewed yet.
+                The ICD-10 and LOINC codes the rules read to find back pain, eye inflammation,
+                associated conditions and lab results. Every list is a starting point and has not
+                been reviewed yet.
               </p>
             </div>
 
@@ -185,12 +220,15 @@ export default function Screen() {
                 <Icons.Clock size={16} aria-hidden="true" />
                 Pending clinical review
               </div>
-              <p style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2 }} className="tabular-nums" >
+              <p
+                style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2 }}
+                className="tabular-nums"
+              >
                 {LISTS.length} of {LISTS.length} lists
               </p>
               <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }} className="tabular-nums">
-                {allCodes} codes in total. None are validated clinical content. A clinical informaticist
-                should confirm each one before the rules are tuned.
+                {allCodes} codes in total. None are validated clinical content. A clinical
+                informaticist should confirm each one before the rules are tuned.
               </p>
             </div>
 
@@ -210,14 +248,24 @@ export default function Screen() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="M54, uveitis, CRP"
-                  style={{ borderRadius: brand.radius, paddingLeft: 40, fontSize: 15, minHeight: 44, border: "1px solid " + hairline }}
+                  style={{
+                    borderRadius: brand.radius,
+                    paddingLeft: 40,
+                    fontSize: 15,
+                    minHeight: 44,
+                    border: "1px solid " + hairline,
+                  }}
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-3">
               <Tabs tabs={TABS} active={tab} onChange={setTab} />
-              <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }} className="tabular-nums" aria-live="polite">
+              <p
+                style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}
+                className="tabular-nums"
+                aria-live="polite"
+              >
                 Showing {total} of {allCodes} codes
               </p>
             </div>
@@ -253,14 +301,18 @@ export default function Screen() {
             </div>
 
             <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}>
-              Lists live in one configuration file, so a changed code shows here without any edit to the rule
-              logic. All data on this screen is synthetic.
+              Lists live in one configuration file, so a changed code shows here without any edit to
+              the rule logic. All data on this screen is synthetic.
             </p>
           </div>
         </section>
 
         {/* Right columns: the lists */}
-        <section className="flex flex-col gap-6 lg:col-span-2" aria-label="Code lists" aria-busy={loading}>
+        <section
+          className="flex flex-col gap-6 lg:col-span-2"
+          aria-label="Code lists"
+          aria-busy={loading}
+        >
           {loading &&
             [0, 1, 2].map((i) => (
               <div
@@ -269,10 +321,32 @@ export default function Screen() {
                 style={{ border: "1px solid " + hairline, borderRadius: brand.radius }}
                 aria-hidden="true"
               >
-                <div className="cl-skel" style={{ height: 24, width: "40%", borderRadius: 9999, backgroundColor: hairline }} />
-                <div className="cl-skel" style={{ height: 16, width: "70%", borderRadius: 9999, backgroundColor: hairline }} />
-                <div className="cl-skel" style={{ height: 40, borderRadius: 9999, backgroundColor: hairline }} />
-                <div className="cl-skel" style={{ height: 40, borderRadius: 9999, backgroundColor: hairline }} />
+                <div
+                  className="cl-skel"
+                  style={{
+                    height: 24,
+                    width: "40%",
+                    borderRadius: 9999,
+                    backgroundColor: hairline,
+                  }}
+                />
+                <div
+                  className="cl-skel"
+                  style={{
+                    height: 16,
+                    width: "70%",
+                    borderRadius: 9999,
+                    backgroundColor: hairline,
+                  }}
+                />
+                <div
+                  className="cl-skel"
+                  style={{ height: 40, borderRadius: 9999, backgroundColor: hairline }}
+                />
+                <div
+                  className="cl-skel"
+                  style={{ height: 40, borderRadius: 9999, backgroundColor: hairline }}
+                />
               </div>
             ))}
 
@@ -286,7 +360,9 @@ export default function Screen() {
                 description={
                   "Nothing in " +
                   (tab === "all" ? "any list" : "the " + tab + " lists") +
-                  " matches “" + query + "”. Try a code prefix such as M54, or a signal such as uveitis."
+                  " matches “" +
+                  query +
+                  "”. Try a code prefix such as M54, or a signal such as uveitis."
                 }
               />
               <button
@@ -328,7 +404,10 @@ export default function Screen() {
                       Pending clinical review
                     </span>
                   </div>
-                  <h2 id={"cl-h-" + l.id} style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2 }}>
+                  <h2
+                    id={"cl-h-" + l.id}
+                    style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2 }}
+                  >
                     {l.name}
                   </h2>
                   <p style={{ color: "var(--brand-fg-muted)" }}>{l.feeds}</p>
@@ -338,17 +417,53 @@ export default function Screen() {
                   <Table className="w-full tabular-nums" style={{ fontSize: 15 }}>
                     <THead>
                       <TR>
-                        <TH style={{ fontSize: 13, textAlign: "left", padding: "8px 16px 8px 0", whiteSpace: "nowrap" }}>Code</TH>
-                        <TH style={{ fontSize: 13, textAlign: "left", padding: "8px 16px" }}>Description</TH>
-                        <TH style={{ fontSize: 13, textAlign: "left", padding: "8px 0 8px 16px", whiteSpace: "nowrap" }}>Rule signal</TH>
+                        <TH
+                          style={{
+                            fontSize: 13,
+                            textAlign: "left",
+                            padding: "8px 16px 8px 0",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          Code
+                        </TH>
+                        <TH style={{ fontSize: 13, textAlign: "left", padding: "8px 16px" }}>
+                          Description
+                        </TH>
+                        <TH
+                          style={{
+                            fontSize: 13,
+                            textAlign: "left",
+                            padding: "8px 0 8px 16px",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          Rule signal
+                        </TH>
                       </TR>
                     </THead>
                     <TBody>
                       {l.codes.map((c) => (
                         <TR key={c.code} style={{ borderTop: "1px solid " + hairline }}>
-                          <TD style={{ padding: "12px 16px 12px 0", fontWeight: 600, whiteSpace: "nowrap" }}>{c.code}</TD>
+                          <TD
+                            style={{
+                              padding: "12px 16px 12px 0",
+                              fontWeight: 600,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {c.code}
+                          </TD>
                           <TD style={{ padding: "12px 16px", minWidth: 220 }}>{c.desc}</TD>
-                          <TD style={{ padding: "12px 0 12px 16px", color: "var(--brand-fg-muted)", whiteSpace: "nowrap" }}>{c.used}</TD>
+                          <TD
+                            style={{
+                              padding: "12px 0 12px 16px",
+                              color: "var(--brand-fg-muted)",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {c.used}
+                          </TD>
                         </TR>
                       ))}
                     </TBody>
@@ -356,7 +471,10 @@ export default function Screen() {
                 </div>
 
                 <footer className="flex flex-wrap items-center justify-between gap-3">
-                  <p style={{ fontSize: 13, color: "var(--brand-fg-muted)" }} className="tabular-nums">
+                  <p
+                    style={{ fontSize: 13, color: "var(--brand-fg-muted)" }}
+                    className="tabular-nums"
+                  >
                     Family {l.family}. Last changed {l.edited}.
                   </p>
                   <button

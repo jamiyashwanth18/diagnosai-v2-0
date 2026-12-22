@@ -5,6 +5,8 @@ generated route returns until it has been implemented. Every model is an ApiMode
 so its JSON uses camelCase names (app/api_model.py).
 """
 
+from datetime import datetime
+
 from app.api_model import ApiModel
 
 
@@ -19,6 +21,48 @@ class StubResponse(ApiModel):
     endpoint: str
     status: str = "not_implemented"
     detail: str = "Scaffolded from the approved API spec; no behaviour yet."
+
+
+class PersonaItem(ApiModel):
+    """One hero patient in the persona picker."""
+
+    name: str
+    synth_hero_id: str
+    available: bool
+    unavailable_reason: str | None = None
+
+
+class ClinicianRole(ApiModel):
+    """One clinician role the demo user can take."""
+
+    key: str
+    label: str
+
+
+class PersonaListResponse(ApiModel):
+    patients: list[PersonaItem]
+    roles: list[ClinicianRole]
+
+
+class SessionCreate(ApiModel):
+    """Start a session from a persona alone: no password."""
+
+    persona: str
+
+
+class CurrentPrincipal(ApiModel):
+    """Who is acting: a patient persona or a clinician."""
+
+    role: str
+    persona: str
+    patient: str | None = None
+    expires_at: datetime
+
+
+class SessionResponse(CurrentPrincipal):
+    """A new session: the principal and its opaque token."""
+
+    token: str
 
 
 class UserCreate(ApiModel):

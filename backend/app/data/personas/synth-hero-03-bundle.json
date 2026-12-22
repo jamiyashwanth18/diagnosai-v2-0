@@ -1,0 +1,34 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pt-3",
+    "name": [
+     {
+      "given": [
+       "Hannah"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1963-01-15"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-3",
+    "subject": {
+     "reference": "Patient/pt-3"
+    },
+    "code": {
+     "text": "Chronic low back pain"
+    },
+    "onsetDateTime": "2013-03-01"
+   }
+  }
+ ]
+}

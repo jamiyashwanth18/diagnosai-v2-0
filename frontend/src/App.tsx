@@ -1,5 +1,8 @@
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
+import { api } from "@/api/client";
+import { clearSessionToken, getSessionToken } from "@/lib/api";
 import PersonaPicker from "@/screens/PersonaPicker";
 import Timeline from "@/screens/Timeline";
 import Patients from "@/screens/Patients";
@@ -13,6 +16,19 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   ].join(" ");
 
 export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Restore the signed-in persona's view after a reload.
+  useEffect(() => {
+    if (!getSessionToken()) return;
+    if (location.pathname !== "/" && location.pathname !== "/persona-picker") return;
+    api.GET("/sessions/current").then((res) => {
+      if (res.data)
+        navigate(res.data.role === "patient" ? "/timeline" : "/patients", { replace: true });
+      else clearSessionToken();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="flex min-h-screen">
       <aside
