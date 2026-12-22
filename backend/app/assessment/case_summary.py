@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.assessment.needs import INSUFFICIENT, what_we_need
 from app.assessment.rules import conflicting_label_for, summary_notes
 from app.assessment.service import PACK, assess_risk_tier
+from app.assessment.workup import build_workup
 from app.engine.assessment import assess_with_counter_evidence
 from app.evidence.rules import top_evidence
 from app.evidence.service import split_case_evidence
@@ -248,13 +249,9 @@ def build_case_summary(db: Session, patient_id: str) -> CaseSummaryResponse:
 
     conflicting = _conflicting_labels(db, pid)
 
-    workup = [
-        WorkupSuggestionRead(
-            text=f"Consider reviewing: {c.label}", reason="Not found in the records so far."
-        )
-        for c in risk_rows
-        if not c.met
-    ][:3]
+    workup = build_workup(
+        [_from_evidence(db, e) for e in facts.evidence if not e.negated and e.text], tier
+    )
     if axspa.alternative:
         workup.append(
             WorkupSuggestionRead(

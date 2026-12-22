@@ -473,6 +473,11 @@ export interface components {
             text: string;
             /** Reason */
             reason?: string | null;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["EvidenceItemRead"][];
         };
     };
     responses: never;

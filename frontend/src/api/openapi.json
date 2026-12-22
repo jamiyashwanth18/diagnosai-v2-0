@@ -1030,6 +1030,14 @@
               }
             ],
             "title": "Reason"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItemRead"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
           }
         },
         "type": "object",

@@ -152,6 +152,7 @@ class WorkupSuggestionRead(ApiModel):
 
     text: str
     reason: str | None = None
+    evidence: list[EvidenceItemRead] = []
 
 
 class CaseTierBlock(ApiModel):

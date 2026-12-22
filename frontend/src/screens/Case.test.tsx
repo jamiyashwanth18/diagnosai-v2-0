@@ -130,6 +130,32 @@ describe("Case summary", () => {
     expect(await screen.findByText("None was found.")).toBeTruthy();
   });
 
+  it("[AC-052] shows each workup item with its reason and evidence", async () => {
+    const b = body("High");
+    b.suggestedWorkup = [{ text: "HLA-B27 test", reason: "Back pain for months" }];
+    vi.mocked(api.GET).mockResolvedValue(apiOk(b));
+    renderIt();
+    expect(await screen.findByText("Consider: HLA-B27 test")).toBeTruthy();
+    expect(screen.getByText("Why: Back pain for months")).toBeTruthy();
+  });
+
+  it("[AC-053] words the workup as a suggestion with no action buttons", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("High")));
+    renderIt();
+    expect(await screen.findByText(/You decide the next steps/)).toBeTruthy();
+    const names = screen.getAllByRole("button").map((x) => x.textContent);
+    expect(names).toEqual(["Back to patient list"]);
+  });
+
+  it("[AC-054] shows rheumatology review of imaging for Hannah", async () => {
+    const b = body("Moderate");
+    b.suggestedWorkup = [{ text: "Rheumatology review of imaging", reason: "MRI is unclear" }];
+    vi.mocked(api.GET).mockResolvedValue(apiOk(b));
+    renderIt();
+    expect(await screen.findByText(/Rheumatology review of imaging/)).toBeTruthy();
+    expect(screen.queryByText(/biologic/i)).toBeNull();
+  });
+
   it("[AC-040] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "Only clinicians can read the case." }, 403),

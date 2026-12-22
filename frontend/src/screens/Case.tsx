@@ -183,14 +183,21 @@ export default function Screen() {
             ) : null}
           </Section>
           <Section title="Suggested workup">
-            <ul className="list-disc pl-5">
-              {data.suggestedWorkup.map((w, i) => (
-                <li key={i}>
-                  {w.text}
-                  {w.reason ? <span> {w.reason}</span> : null}
-                </li>
-              ))}
-            </ul>
+            <p className="text-sm">
+              These are suggestions for you to consider. You decide the next steps.
+            </p>
+            {data.suggestedWorkup.length === 0 ? (
+              <p>No suggestions.</p>
+            ) : (
+              <ul className="list-disc pl-5">
+                {data.suggestedWorkup.map((w, i) => (
+                  <li key={i}>
+                    <span className="font-medium">Consider: {w.text}</span>
+                    {w.reason ? <p>Why: {w.reason}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Section>
           <p className="mt-6 text-sm">{data.disclaimer}</p>
         </>
