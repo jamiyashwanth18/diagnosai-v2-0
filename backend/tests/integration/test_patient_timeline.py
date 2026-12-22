@@ -360,6 +360,80 @@ def test_tc074_patients_own_timeline_holds_no_tier_or_disease(client: TestClient
         assert word not in text, word
 
 
+def _all_keys(value: object) -> set[str]:
+    keys: set[str] = set()
+    if isinstance(value, dict):
+        for k, v in value.items():
+            keys.add(str(k).lower())
+            keys |= _all_keys(v)
+    elif isinstance(value, list):
+        for v in value:
+            keys |= _all_keys(v)
+    return keys
+
+
+def _assert_no_risk_or_disease(body: dict) -> None:
+    for key in _all_keys(body):
+        for word in ("tier", "score", "risk", "condition", "disease", "axspa"):
+            assert word not in key, key
+    text = _txt(body)
+    for word in ("axspa", "axial spondyloarthritis", "tier", "risk score", "likely disease"):
+        assert word not in text, word
+
+
+def test_tc173_high_tier_patient_timeline_carries_no_risk_or_disease(client: TestClient) -> None:
+    headers, session = _login(client, PATIENT)
+    assert session["role"] == "patient"
+    body = _timeline(client, headers, session["patient"])
+    items = body["items"]
+    visit = _find(items, "2023-03-14", "riverside clinic")
+    mri = _find(items, "2023-05-02")
+    claim = _find(items, "2023-04-03", "naproxen")
+    for item in (visit, mri, claim):
+        assert item["description"]
+        assert item["sourceTag"]
+    assert visit["provider"] == "Riverside Clinic"
+    assert claim["provider"]
+    _assert_no_risk_or_disease(body)
+    assert "northgate physio" not in _txt(body)
+
+
+def test_tc174_newest_first_timeline_carries_no_risk_or_disease(client: TestClient) -> None:
+    headers, session = _login(client, OTHER)
+    assert session["role"] == "patient"
+    body = _timeline(client, headers, session["patient"], order="desc")
+    assert body["order"] == "desc"
+    _assert_sorted(body["items"], "desc")
+    _find(body["items"], "2022-06-09", "northgate physio")
+    _assert_no_risk_or_disease(body)
+
+
+def test_tc176_high_tier_patient_gets_same_kind_of_timeline_as_another(
+    client: TestClient,
+) -> None:
+    clin_headers, clin = _login(client, CLIN_PCP)
+    assert clin["role"] == "clinician"
+    listing = client.get("/clinician/patients", headers=clin_headers)
+    assert listing.status_code == 200, listing.text
+    marcus_entry = next(p for p in listing.json()["patients"] if p["synthHeroId"] == PATIENT)
+    assert (marcus_entry["tier"] or "").lower() == "high"
+
+    m_headers, m_session = _login(client, PATIENT)
+    marcus = _timeline(client, m_headers, m_session["patient"])
+    _find(marcus["items"], "2023-03-14", "riverside clinic")
+    _find(marcus["items"], "2023-04-03", "naproxen")
+    _find(marcus["items"], "2023-05-02")
+
+    p_headers, p_session = _login(client, OTHER)
+    priya = _timeline(client, p_headers, p_session["patient"])
+    _find(priya["items"], "2022-06-09", "northgate physio")
+
+    assert set(marcus.keys()) == set(priya.keys())
+    assert _all_keys(marcus["items"]) == _all_keys(priya["items"])
+    _assert_no_risk_or_disease(marcus)
+    _assert_no_risk_or_disease(priya)
+
+
 def test_tc084_counter_evidence_points_to_a_source_that_exists(client: TestClient) -> None:
     headers, _ = _login(client, CLIN_PCP)
     item_id = "tl-synth-hero-03-mri-2024-02-12"

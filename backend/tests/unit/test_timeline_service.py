@@ -70,6 +70,15 @@ def test_ac016_merges_records_and_claims_newest_first(db_session: Session):
     assert result.order == "desc"
 
 
+def test_ac022_ac023_answer_has_no_tier_score_or_condition_fields(db_session: Session):
+    patient = _seed(db_session)
+    result = build_timeline(db_session, patient, "asc", None)
+    banned = {"tier", "risk", "score", "condition", "disease", "axspa"}
+    keys = set(result.model_dump()) | {k for i in result.items for k in i.model_dump()}
+    assert not {k for k in keys if any(b in k.lower() for b in banned)}
+    assert len({tuple(i.model_dump()) for i in result.items}) == 1
+
+
 def test_ac016_oldest_first(db_session: Session):
     patient = _seed(db_session)
     result = build_timeline(db_session, patient, "asc", None)

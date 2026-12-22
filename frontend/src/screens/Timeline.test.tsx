@@ -66,6 +66,27 @@ describe("Timeline", () => {
     expect(list?.className).toContain("flex-col");
   });
 
+  it("[AC-022] shows no risk score, risk tier or likely disease", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("desc")) as never);
+    const { container } = renderIt();
+    await screen.findByText("Orthopedic visit");
+    expect(container.textContent ?? "").not.toMatch(/risk|tier|score|axspa|spondyl/i);
+  });
+
+  it("[AC-023] looks the same for a patient who is High on the clinician side", async () => {
+    vi.mocked(api.GET).mockResolvedValue(apiOk(body("desc")) as never);
+    const first = renderIt();
+    await screen.findByText("Orthopedic visit");
+    const html = first.container.innerHTML;
+    first.unmount();
+    vi.mocked(api.GET).mockResolvedValue(
+      apiOk({ ...body("desc"), patientId: "synth-hero-02", tier: "High", riskScore: 9 }) as never,
+    );
+    const second = renderIt();
+    await screen.findByText("Orthopedic visit");
+    expect(second.container.innerHTML).toBe(html);
+  });
+
   it("[AC-016] shows the server's error", async () => {
     vi.mocked(api.GET).mockResolvedValue(
       apiError({ detail: "A patient can open only their own timeline." }) as never,
