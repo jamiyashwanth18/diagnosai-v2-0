@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.assessment.needs import INSUFFICIENT
 from app.assessment.rules import MIN_HISTORY_DAYS, score
-from app.models import Assessment, ClaimLine, CriterionResult, DemoPersona, Patient
+from app.models import Assessment, ClaimLine, CriterionResult, DemoPersona, Patient, TimelineItem
 from app.personas.loader import HEROES, load_personas
 from app.rules.service import build_facts
 from app.schemas import ClinicianPatientItem
@@ -30,8 +30,12 @@ def clinician_patient_list(db: Session) -> list[ClinicianPatientItem]:
         assessment = db.scalars(
             select(Assessment).where(Assessment.patient_id == patient.id, Assessment.pack == PACK)
         ).first() or assess_risk_tier(db, patient.id)
-        dated = [e.when for e in build_facts(db, patient).evidence if e.when]
-        months = (max(dated) - min(dated)).days // 30 if dated else 0
+        first, last = db.execute(
+            select(func.min(TimelineItem.item_date), func.max(TimelineItem.item_date)).where(
+                TimelineItem.patient_id == patient.id
+            )
+        ).one()
+        months = (last - first).days // 30 if first else 0
         insufficient = assessment.tier == INSUFFICIENT
         if insufficient:
             reason = (

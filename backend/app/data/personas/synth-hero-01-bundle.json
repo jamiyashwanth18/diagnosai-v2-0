@@ -14,20 +14,77 @@
      }
     ],
     "gender": "male",
-    "birthDate": "1961-01-15"
+    "birthDate": "1990-01-15"
    }
   },
   {
    "resource": {
     "resourceType": "Condition",
-    "id": "cond-1",
+    "id": "c1",
     "subject": {
      "reference": "Patient/pt-1"
     },
     "code": {
-     "text": "Chronic low back pain"
+     "text": "Chronic back pain"
     },
-    "onsetDateTime": "2011-03-01"
+    "onsetDateTime": "2010-03-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c2",
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "code": {
+     "text": "Inflammatory back pain"
+    },
+    "onsetDateTime": "2012-06-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c3",
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "code": {
+     "text": "Uveitis"
+    },
+    "onsetDateTime": "2018-02-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o1",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "code": {
+     "text": "HLA-B27 positive"
+    },
+    "effectiveDateTime": "2015-05-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "e1",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "subject": {
+     "reference": "Patient/pt-1"
+    },
+    "period": {
+     "start": "2023-03-14"
+    }
    }
   }
  ]

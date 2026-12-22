@@ -14,20 +14,116 @@
      }
     ],
     "gender": "female",
-    "birthDate": "1962-01-15"
+    "birthDate": "1985-01-15"
    }
   },
   {
    "resource": {
     "resourceType": "Condition",
-    "id": "cond-2",
+    "id": "c1",
     "subject": {
      "reference": "Patient/pt-2"
     },
     "code": {
-     "text": "Chronic low back pain"
+     "text": "Chronic back pain"
     },
-    "onsetDateTime": "2012-03-01"
+    "onsetDateTime": "2015-03-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c2",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "Fibromyalgia"
+    },
+    "onsetDateTime": "2018-03-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "c3",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "Anxiety"
+    },
+    "onsetDateTime": "2019-03-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o1",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "HLA-B27 negative"
+    },
+    "effectiveDateTime": "2020-01-10"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o2",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "CRP normal"
+    },
+    "effectiveDateTime": "2022-01-10"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o3",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "Patient reported morning stiffness"
+    },
+    "effectiveDateTime": "2022-02-10"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o4",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "Patient reported good response to NSAIDs"
+    },
+    "effectiveDateTime": "2022-02-10"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "o5",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pt-2"
+    },
+    "code": {
+     "text": "Family history of psoriasis"
+    },
+    "effectiveDateTime": "2022-02-10"
    }
   }
  ]
