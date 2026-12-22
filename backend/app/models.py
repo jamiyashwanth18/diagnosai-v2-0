@@ -101,6 +101,8 @@ class Assessment(Base):
     tier: Mapped[str] = mapped_column(String(16), nullable=False)
     spartan_points: Mapped[int | None] = mapped_column(nullable=True)
     spartan_threshold: Mapped[int | None] = mapped_column(nullable=True)
+    alternative: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    counter_evidence: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
 
 class CriterionResult(Base):

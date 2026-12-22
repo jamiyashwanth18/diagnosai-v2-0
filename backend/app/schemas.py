@@ -80,6 +80,8 @@ class AssessmentRead(ApiModel):
     tier: str
     spartan_points: int | None = None
     spartan_threshold: int | None = None
+    alternative: str | None = None
+    counter_evidence: list[dict] = []
     criteria: list[CriterionResultRead]
 
 
